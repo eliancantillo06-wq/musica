@@ -1,4 +1,4 @@
-const VERSION = "app-v3";
+const VERSION = "app-v4";
 const ARCHIVOS = [
   "./", "./index.html", "./estilos.css", "./config.js", "./manifest.webmanifest",
   "./app.js", "./util.js", "./google.js", "./datos.js", "./navegacion.js", "./portadas.js",

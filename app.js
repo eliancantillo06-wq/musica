@@ -2,7 +2,7 @@ import { $, ICONOS, pintarIconos, leer, aviso, separar } from "./util.js";
 import { sesion, entrar, recibirRespuestaGoogle } from "./google.js";
 import { iniciarNavegacion, registrarRaiz, refrescarVisibles, refrescarRaiz } from "./navegacion.js";
 import { cargarCanciones, sincronizar, alCambiar, estado } from "./datos.js";
-import { pintarBiblioteca, pintarInicio } from "./vistas.js";
+import { pintarBiblioteca, pintarInicio, bajarMarcadas } from "./vistas.js";
 import { alCambiarGuardadas } from "./sininternet.js";
 import { iniciarReproductor } from "./reproductor.js";
 import { iniciarMenus } from "./menus.js";
@@ -36,9 +36,13 @@ function iniciar() {
   registrarRaiz("inicio", pintarInicio);
   registrarRaiz("buscar", pintarBuscar);
   registrarRaiz("biblioteca", pintarBiblioteca);
-  alCambiar((que) => { if (que === "conteos" || que === "recientes") refrescarRaiz("inicio"); else refrescarVisibles(); });
+  alCambiar((que) => {
+    if (que === "conteos" || que === "recientes") return refrescarRaiz("inicio");
+    refrescarVisibles();
+    if (["listas", "favoritas", "canciones", "todo"].includes(que)) bajarMarcadas();
+  });
   alCambiarGuardadas(() => refrescarVisibles());
-  window.addEventListener("online", refrescarVisibles);
+  window.addEventListener("online", () => { refrescarVisibles(); bajarMarcadas(); });
   window.addEventListener("offline", refrescarVisibles);
   if (conSesion) actualizarTodo(); else mostrarBandaSesion();
   document.addEventListener("visibilitychange", () => { if (!document.hidden && sesion()) actualizarTodo(); });

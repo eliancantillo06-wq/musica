@@ -1,8 +1,8 @@
-import { $, $$, esc, ICONOS, separar, artistasDe, colorDeTexto, plural, vacio, normalizar, leer } from "./util.js";
+import { $, $$, esc, ICONOS, separar, artistasDe, colorDeTexto, plural, vacio, normalizar, leer, tamano, aviso } from "./util.js";
 import { sesion } from "./google.js";
 import { estado, favoritas, lista, cancion, cancionesDe, crearLista, esFavorita, masEscuchadas, recienAgregadas } from "./datos.js";
 import { observarPortadas, portada, colorDe } from "./portadas.js";
-import { estaGuardada, idsGuardadas, progreso } from "./sininternet.js";
+import { estaGuardada, idsGuardadas, progreso, coleccionMarcada, marcarColeccion, clavesMarcadas, guardarVarias, quitarVarias, espacioUsado } from "./sininternet.js";
 import { abrirPantalla, pantallaActual, abrirHoja, cerrarHoja, ir } from "./navegacion.js";
 
 let idSonando = null;
@@ -104,6 +104,11 @@ export function pintarBiblioteca(raiz) {
     const canciones = cancionesDe(idsGuardadas());
     filas = canciones.length ? canciones.map((c, i) => filaCancion(c, i)).join("") : vacio("guardar", "Nada guardado aún", "En el menú ⋯ de una canción toca “Guardar sin internet”.");
     montarCanciones(raiz, canciones, { tipo: "guardadas", id: "guardadas", titulo: "Sin internet" });
+    filas = `<div class="espacio-usado nota-buscar">${plural(canciones.length, "canción guardada", "canciones guardadas")} en tu iPhone</div>` + filas;
+    espacioUsado().then((bytes) => {
+      const nota = $(".espacio-usado", raiz);
+      if (nota && bytes) nota.textContent = `${plural(canciones.length, "canción guardada", "canciones guardadas")} · ocupan ${tamano(bytes)} en tu iPhone`;
+    });
   } else {
     const fijas = [coleccion({ tipo: "favoritas" }), ...(chipBiblioteca ? [] : [coleccion({ tipo: "todas" })])];
     const listas = estado.listas.map((l) => coleccion({ tipo: "lista", id: l.id })).filter(Boolean);
@@ -120,6 +125,42 @@ export function pintarBiblioteca(raiz) {
     <div class="chips">${chips.map(([k, t]) => `<button class="chip ${chipBiblioteca === k ? "activo" : ""}" data-chip="${k}">${t}</button>`).join("")}</div>
     <div class="filas">${filas}</div>`;
   observarPortadas(raiz);
+}
+
+const claveColeccion = (d) => `${d.tipo}:${d.id}`;
+
+function botonDescarga(datos) {
+  const marcada = coleccionMarcada(claveColeccion(datos));
+  const faltan = datos.canciones.filter((c) => !estaGuardada(c.id)).length;
+  const bajando = marcada && faltan > 0;
+  return `<button class="icono-btn ${marcada ? "activo" : ""}" data-accion="descargar-coleccion" aria-label="${marcada ? "Quitar descargas" : "Bajar al iPhone"}">${marcada && !bajando ? ICONOS.guardado : bajando ? ICONOS.reloj : ICONOS.guardar}</button>`;
+}
+
+export function bajarMarcadas() {
+  clavesMarcadas().forEach((clave) => {
+    const [tipo, ...resto] = clave.split(":");
+    const datos = coleccion({ tipo, id: resto.join(":") });
+    if (datos) guardarVarias(datos.canciones);
+  });
+}
+
+function quitarDescargas(datos) {
+  abrirHoja((cuerpo) => {
+    cuerpo.innerHTML = `<div class="agarre"></div><h2>¿Quitar las descargas?</h2>
+      <div class="sub">“${esc(datos.titulo)}” deja de estar en tu iPhone. Las canciones siguen en tu Drive y puedes volver a bajarlas.</div>
+      <div class="acciones-hoja"><button data-cerrar-hoja>Cancelar</button><button class="primario" id="confirmarQuitarDescargas">Quitar</button></div>`;
+    $("#confirmarQuitarDescargas", cuerpo).addEventListener("click", async () => {
+      marcarColeccion(claveColeccion(datos), false);
+      const enOtras = new Set();
+      clavesMarcadas().forEach((clave) => {
+        const [tipo, ...resto] = clave.split(":");
+        coleccion({ tipo, id: resto.join(":") })?.canciones.forEach((c) => enOtras.add(c.id));
+      });
+      await quitarVarias(datos.canciones.filter((c) => !enOtras.has(c.id)));
+      cerrarHoja();
+      aviso("Descargas quitadas", 1600);
+    });
+  });
 }
 
 function filasFiltradas(canciones, filtro, contexto) {
@@ -140,6 +181,7 @@ function pintarColeccion(pantalla, ref) {
     <div class="encabezado flotante"><button class="icono-btn fondo" data-volver aria-label="Atrás">${ICONOS.atras}</button><h1>${esc(datos.titulo)}</h1></div>
     <div class="portada-coleccion">${datos.tapa("")}<h2>${esc(datos.titulo)}</h2><div class="detalle">${esc(datos.detalle)}</div></div>
     <div class="botonera">
+      ${vacia || datos.tipo === "guardadas" ? "" : botonDescarga(datos)}
       ${datos.tipo === "lista" ? `<button class="icono-btn" data-accion="menu-lista" aria-label="Opciones de la lista">${ICONOS.puntos}</button>` : ""}
       <span class="espacio"></span>
       ${vacia ? "" : `<button class="icono-btn ${pantalla.aleatorio ? "activo" : ""}" data-accion="aleatorio-coleccion" aria-label="Aleatorio">${ICONOS.aleatorio}</button>
@@ -317,6 +359,16 @@ document.addEventListener("click", async (e) => {
   if (accion === "aleatorio-coleccion") {
     contenedor.aleatorio = !contenedor.aleatorio;
     e.target.closest("[data-accion]").classList.toggle("activo", contenedor.aleatorio);
+    return;
+  }
+  if (accion === "descargar-coleccion") {
+    const datos = coleccion(contenedor.origen);
+    if (!datos) return;
+    if (coleccionMarcada(claveColeccion(datos))) return quitarDescargas(datos);
+    marcarColeccion(claveColeccion(datos), true);
+    const faltan = datos.canciones.filter((c) => !estaGuardada(c.id));
+    aviso(faltan.length ? `Bajando ${plural(faltan.length, "canción", "canciones")} a tu iPhone…` : "Ya está todo en tu iPhone", 2200);
+    guardarVarias(datos.canciones);
     return;
   }
   if (accion === "menu-lista") return document.dispatchEvent(new CustomEvent("menu-lista", { detail: { id: contenedor.origen.id } }));

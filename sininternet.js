@@ -1,5 +1,5 @@
 import { leer, guardar, aviso } from "./util.js";
-import { bajarArchivo, manejarError } from "./google.js";
+import { bajarArchivo, manejarError, sesion } from "./google.js";
 
 const CACHE = "canciones-v1";
 const eventos = new EventTarget();
@@ -44,4 +44,47 @@ export async function quitarSinInternet(cancion) {
   guardar("sin_internet", [...guardadas]);
   avisar(cancion.id);
   aviso("Ya no ocupa espacio en el iPhone");
+}
+
+let marcadas = new Set(leer("colecciones_offline", []));
+export const coleccionMarcada = (clave) => marcadas.has(clave);
+export const clavesMarcadas = () => [...marcadas];
+export function marcarColeccion(clave, activa) {
+  if (activa) marcadas.add(clave); else marcadas.delete(clave);
+  guardar("colecciones_offline", [...marcadas]);
+  avisar(clave);
+}
+
+const pendientes = [];
+let trabajando = false;
+export function guardarVarias(canciones) {
+  canciones.forEach((c) => {
+    if (c && !guardadas.has(c.id) && progreso[c.id] === undefined && !pendientes.some((p) => p.id === c.id)) pendientes.push(c);
+  });
+  if (!trabajando) procesar();
+}
+
+async function procesar() {
+  trabajando = true;
+  while (pendientes.length && navigator.onLine && sesion()) await guardarSinInternet(pendientes.shift());
+  trabajando = false;
+}
+
+export async function quitarVarias(canciones) {
+  const cache = await caches.open(CACHE);
+  for (const c of canciones) {
+    await cache.delete(clave(c.id));
+    guardadas.delete(c.id);
+  }
+  guardar("sin_internet", [...guardadas]);
+  avisar(null);
+}
+
+export async function espacioUsado() {
+  try {
+    const { usage } = await navigator.storage.estimate();
+    return usage || 0;
+  } catch {
+    return 0;
+  }
 }
