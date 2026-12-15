@@ -1,0 +1,23 @@
+name: Prueba YouTube
+on: workflow_dispatch
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: denoland/setup-deno@v2
+      - name: Instalar
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q "yt-dlp[default]"
+      - name: Bajar una cancion de prueba
+        run: |
+          if yt-dlp -x --audio-format mp3 -o "prueba.%(ext)s" "ytsearch1:NCS Alan Walker Fade"; then
+            ls -la prueba.mp3
+            echo "RESULTADO: FUNCIONA"
+          else
+            echo "RESULTADO: YOUTUBE BLOQUEO ESTE SERVIDOR"
+            exit 1
+          fi
