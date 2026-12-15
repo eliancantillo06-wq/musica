@@ -7,6 +7,7 @@ import { alCambiarGuardadas } from "./sininternet.js";
 import { iniciarReproductor } from "./reproductor.js";
 import { iniciarMenus } from "./menus.js";
 import { pintarBuscar, iniciarBuscar, cargarPedidos } from "./buscar.js";
+import { pintarOnline, iniciarOnline } from "./enlinea.js";
 import { manejarError } from "./google.js";
 
 function mostrarBandaSesion() {
@@ -33,7 +34,9 @@ function iniciar() {
   iniciarReproductor();
   iniciarMenus();
   iniciarBuscar();
+  iniciarOnline();
   registrarRaiz("inicio", pintarInicio);
+  registrarRaiz("online", pintarOnline);
   registrarRaiz("buscar", pintarBuscar);
   registrarRaiz("biblioteca", pintarBiblioteca);
   alCambiar((que) => {

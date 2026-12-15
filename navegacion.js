@@ -1,6 +1,7 @@
 import { $, $$, ICONOS } from "./util.js";
 
-const pilas = { inicio: [], buscar: [], biblioteca: [] };
+const pilas = { inicio: [], online: [], buscar: [], biblioteca: [] };
+const ICONO_PESTANA = { inicio: "inicio", online: "online", buscar: "guardar", biblioteca: "biblioteca" };
 const pintores = {};
 let actual = "inicio";
 
@@ -37,7 +38,7 @@ function pintarNav() {
   $$("nav [data-pestana]").forEach((b) => {
     const activo = b.dataset.pestana === actual;
     b.classList.toggle("activo", activo);
-    const icono = b.dataset.pestana === "inicio" && activo ? "inicioLleno" : b.dataset.pestana;
+    const icono = b.dataset.pestana === "inicio" && activo ? "inicioLleno" : ICONO_PESTANA[b.dataset.pestana];
     $(".ico", b).innerHTML = ICONOS[icono];
   });
 }

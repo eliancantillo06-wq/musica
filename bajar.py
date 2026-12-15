@@ -25,7 +25,9 @@ PORTADA = [
 ]
 ERRORES = (
     (r"not a bot|confirm you.re not", "YouTube pidió verificación. Espera unos minutos y vuelve a intentar."),
+    (r"403|forbidden", "YouTube no dejó bajar este video desde el iPhone. Prueba con otro resultado (por ejemplo la versión 'Audio' o 'Letra')."),
     (r"private video", "El video es privado."),
+    (r"http error 404|not found", "El link no existe o fue borrado."),
     (r"unavailable|has been removed", "El video no está disponible."),
     (r"confirm your age|age.restricted", "El video tiene restricción de edad."),
     (r"getaddrinfo|urlopen error|timed out|network", "Sin conexión a internet."),
@@ -49,19 +51,38 @@ def traducir(error):
     return texto.replace("ERROR:", "").strip().splitlines()[0][:200] if texto.strip() else "Error desconocido"
 
 
-def bajar(objetivo, con_portada):
-    import yt_dlp
+INTENTOS = (
+    ("normal", (), True),
+    ("probando formatos que sí bajen", ("-f", "bestaudio/best", "--check-formats"), True),
+    ("con la versión para iPhone", ("-f", "bestaudio[protocol^=m3u8]/best[protocol^=m3u8]/best", "--check-formats"), True),
+    ("sin carátula", ("-f", "bestaudio/best", "--check-formats"), False),
+)
+SIN_ARREGLO = r"private video|http error 404|unavailable|has been removed|confirm your age|age.restricted|getaddrinfo|urlopen error|network|http error 401|invalid credentials"
+
+
+def bajar(objetivo, con_portada, extra=()):
+    try:
+        import yt_dlp
+    except ImportError:
+        raise SystemExit("\n✗ Falta instalar yt-dlp. Escribe:  pip install -U yt-dlp") from None
 
     argumentos = ["-x", "--audio-format", "mp3", "--audio-quality", "0", "--embed-metadata",
-                  "--no-playlist", "--no-mtime", "--ignore-config"] + LIMPIEZA
+                  "--no-playlist", "--no-mtime", "--ignore-config"] + LIMPIEZA + list(extra)
     if con_portada:
         argumentos += PORTADA
     opciones = yt_dlp.parse_options(argumentos).ydl_opts
+    opciones["ignoreerrors"] = False
     opciones["outtmpl"]["default"] = os.path.join(TEMPORAL, "%(artist&{} - |)s%(title)s.%(ext)s")
     opciones["quiet"] = False
     opciones["noprogress"] = False
     with yt_dlp.YoutubeDL(opciones) as ydl:
         ydl.extract_info(objetivo, download=True)
+
+
+def vaciar_temporal():
+    os.makedirs(TEMPORAL, exist_ok=True)
+    for viejo in os.listdir(TEMPORAL):
+        os.remove(os.path.join(TEMPORAL, viejo))
 
 
 def mp3_listos():
@@ -95,26 +116,27 @@ def subir(ruta, token, carpeta):
 def principal():
     pedido = leer_pedido()
     objetivo = pedido["u"] if re.match(r"^https?://", pedido["u"]) else f"ytsearch1:{pedido['u']}"
-    os.makedirs(TEMPORAL, exist_ok=True)
-    for viejo in os.listdir(TEMPORAL):
-        os.remove(os.path.join(TEMPORAL, viejo))
-
     print(f"\n♪ Bajando: {pedido.get('n') or pedido['u']}\n")
-    try:
-        bajar(objetivo, con_portada=True)
-    except Exception as error:
-        if not mp3_listos():
-            print("\nNo se pudo poner la carátula, intentando sin ella…\n")
-            try:
-                bajar(objetivo, con_portada=False)
-            except Exception as segundo:
-                raise SystemExit("\n✗ " + traducir(segundo)) from None
-        elif "thumbnail" not in str(error).lower():
-            print("\nAviso: " + traducir(error))
+    ultimo = None
+    for numero, (nombre, extra, con_portada) in enumerate(INTENTOS):
+        vaciar_temporal()
+        if numero:
+            print(f"\n↻ Intento {numero + 1}: {nombre}…\n")
+        try:
+            bajar(objetivo, con_portada, extra)
+        except Exception as error:
+            ultimo = error
+            if mp3_listos():
+                break
+            if re.search(SIN_ARREGLO, re.sub(r"\x1b\[[0-9;]*m", "", str(error)), re.IGNORECASE):
+                break
+            continue
+        if mp3_listos():
+            break
 
     archivos = mp3_listos()
     if not archivos:
-        raise SystemExit("\n✗ No se encontró la canción.")
+        raise SystemExit("\n✗ " + (traducir(ultimo) if ultimo else "No se encontró la canción."))
     ruta = archivos[-1]
     print(f"\n☁ Subiendo a Google Drive: {os.path.basename(ruta)}")
     try:

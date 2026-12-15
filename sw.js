@@ -1,8 +1,8 @@
-const VERSION = "app-v4";
+const VERSION = "app-v6";
 const ARCHIVOS = [
   "./", "./index.html", "./estilos.css", "./config.js", "./manifest.webmanifest",
   "./app.js", "./util.js", "./google.js", "./datos.js", "./navegacion.js", "./portadas.js",
-  "./sininternet.js", "./vistas.js", "./reproductor.js", "./menus.js", "./buscar.js",
+  "./sininternet.js", "./vistas.js", "./reproductor.js", "./menus.js", "./buscar.js", "./enlinea.js",
   "./icono-180.png", "./icono-192.png", "./icono-512.png",
 ];
 

@@ -38,6 +38,8 @@ export const ICONOS = {
   inicio: trazo('<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6h-6v6H4.5a1 1 0 0 1-1-1z"/>'),
   inicioLleno: relleno('<path d="M12.6 2.7a1 1 0 0 0-1.2 0l-8.5 7a1 1 0 0 0-.4.8V20a2 2 0 0 0 2 2H9a1 1 0 0 0 1-1v-5h4v5a1 1 0 0 0 1 1h4.5a2 2 0 0 0 2-2v-9.5a1 1 0 0 0-.4-.8z"/>'),
   buscar: trazo('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>'),
+  online: trazo('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>'),
+  youtube: relleno('<path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/>'),
   biblioteca: trazo('<path d="M4 3.5v17M9 3.5v17"/><path d="m13.5 4.3 3.2-.8 4 16.2-3.2.8z"/>'),
   nota: trazo('<path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),
   persona: trazo('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),

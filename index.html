@@ -33,8 +33,21 @@
 <div id="app" class="oculto">
   <div id="bandaSesion"></div>
   <section id="inicio" class="pestana activa"></section>
+  <section id="online" class="pestana"></section>
   <section id="buscar" class="pestana"></section>
   <section id="biblioteca" class="pestana"></section>
+
+  <div id="panelOnline" class="fuera">
+    <div class="video"><div id="videoOnline"></div></div>
+    <div class="fila-online">
+      <div class="info"><div class="titulo-online"></div><div class="canal-online"></div></div>
+      <button class="icono-btn" id="onlineAnterior" aria-label="Anterior" data-icono="anterior"></button>
+      <button class="icono-btn play-online" id="onlinePlay" aria-label="Reproducir" data-icono="play"></button>
+      <button class="icono-btn" id="onlineSiguiente" aria-label="Siguiente" data-icono="siguiente"></button>
+      <button class="icono-btn verde" id="onlineGuardar" aria-label="Bajar" data-icono="guardar"></button>
+      <button class="icono-btn" id="onlineCerrar" aria-label="Cerrar" data-icono="cerrar"></button>
+    </div>
+  </div>
 
   <div id="mini">
     <div class="portada"></div>
@@ -46,8 +59,9 @@
 
   <nav>
     <button data-pestana="inicio" class="activo"><span class="ico"></span>Inicio</button>
-    <button data-pestana="buscar"><span class="ico"></span>Buscar</button>
-    <button data-pestana="biblioteca"><span class="ico"></span>Tu biblioteca</button>
+    <button data-pestana="online"><span class="ico"></span>Online</button>
+    <button data-pestana="buscar"><span class="ico"></span>Descargar</button>
+    <button data-pestana="biblioteca"><span class="ico"></span>Biblioteca</button>
   </nav>
 </div>
 

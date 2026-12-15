@@ -236,3 +236,22 @@ nav button.activo { color: var(--texto); }
 .aviso { position: fixed; left: 50%; bottom: calc(76px + var(--abajo)); z-index: 50; max-width: 90vw; width: max-content; padding: 12px 16px; border-radius: 8px; background: #fff; color: #000; font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.45); opacity: 0; transform: translate(-50%, 16px); transition: opacity .22s, transform .22s; pointer-events: none; }
 body.sonando .aviso { bottom: calc(142px + var(--abajo)); }
 .aviso.visible { opacity: 1; transform: translate(-50%, 0); }
+
+#panelOnline { position: fixed; left: 0; right: 0; top: 0; z-index: 8; display: none; padding: calc(var(--arriba) + 6px) 12px 8px; background: #121212; box-shadow: 0 8px 24px rgba(0,0,0,.55); transition: transform .2s; }
+#panelOnline.visible { display: block; }
+#panelOnline.fuera { transform: translateX(-200vw); }
+#panelOnline .video { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; }
+#panelOnline .video iframe, #videoOnline { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.fila-online { display: flex; align-items: center; gap: 2px; margin-top: 8px; }
+.fila-online .info { flex: 1; min-width: 0; padding-right: 4px; }
+.titulo-online { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.canal-online { font-size: 12.5px; color: var(--texto2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fila-online .icono-btn svg { width: 20px; height: 20px; }
+.fila-online .play-online { background: #fff; color: #000; }
+.icono-btn.verde { color: var(--acento); }
+.encabezado.simple { position: static; }
+body.con-panel #online .pantalla.raiz { padding-top: var(--alto-panel, 0px); }
+body.con-panel #online .encabezado { padding-top: 12px; min-height: 0; }
+.fila.sonando .titulo { color: var(--acento); }
+.banda-offline { margin: 0 16px 6px; background: #12301f; }
+.banda-offline svg { color: var(--acento); }

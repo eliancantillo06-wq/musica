@@ -26,13 +26,13 @@ const vistas = (n) => {
   return n ? `${n} vistas` : "";
 };
 
-function yaLaTengo(titulo) {
+export function yaLaTengo(titulo) {
   const buscado = normalizar(titulo);
   if (buscado.length < 4) return false;
   return estado.canciones.some((c) => { const n = normalizar(c.nombre); return n && (n.includes(buscado) || buscado.includes(n)); });
 }
 
-async function buscarEnYoutube(texto) {
+export async function buscarEnYoutube(texto) {
   const r = await json(`${YOUTUBE}/search?` + new URLSearchParams({ part: "snippet", type: "video", maxResults: 15, q: texto }));
   const ids = (r.items || []).map((x) => x.id?.videoId).filter(Boolean);
   const detalles = ids.length ? await json(`${YOUTUBE}/videos?` + new URLSearchParams({ part: "contentDetails,statistics", id: ids.join(",") })) : { items: [] };
@@ -47,7 +47,7 @@ async function buscarEnYoutube(texto) {
   }));
 }
 
-function mensajeYoutube(error) {
+export function mensajeYoutube(error) {
   if (error.razon === "quotaExceeded") return "Se acabaron las búsquedas de hoy (Google da unas 100 diarias). Igual puedes bajarla por nombre.";
   if (["accessNotConfigured", "SERVICE_DISABLED"].includes(error.razon) || /has not been used|is disabled/i.test(error.message)) return "Falta activar YouTube Data API v3 en tu proyecto de Google Cloud.";
   if (["insufficientPermissions", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"].includes(error.razon) || error.estado === 403) return "Falta el permiso de YouTube. Sal y vuelve a entrar aceptando todos los permisos.";
@@ -81,7 +81,7 @@ async function buscar(texto) {
   }
 }
 
-function enBiblioteca(texto) {
+export function enBiblioteca(texto) {
   const palabras = normalizar(texto).split(" ").filter(Boolean);
   if (!palabras.length) return { canciones: [], artistas: [] };
   const coincide = (t) => palabras.every((p) => normalizar(t).includes(p));
@@ -110,9 +110,9 @@ function pintarCuerpo() {
   const nota = `<div class="nota-buscar">${modo() === "iphone" ? "Toca ↓ y la canción se baja en tu iPhone con a-Shell." : "Lo que bajes se descarga cuando abras el programa en el PC."}</div>`;
   if (!texto) {
     const recientes = leer("busquedas", []);
-    cuerpo.innerHTML = nota + (recientes.length
+    cuerpo.innerHTML = nota + `<div class="nota-buscar">¿Solo quieres oírla ya? Usa el apartado <b>Online</b>.</div>` + (recientes.length
       ? `<div class="titulo-seccion">Búsquedas recientes</div><div class="filas">${recientes.map((b) => `<div class="fila" data-reciente="${esc(b)}"><div class="tapa">${ICONOS.buscar}</div><div class="info"><div class="titulo">${esc(b)}</div></div><button class="accion" data-quitar-reciente="${esc(b)}" aria-label="Quitar">${ICONOS.cerrar}</button></div>`).join("")}</div>`
-      : vacio("buscar", "Busca lo que quieras oír", "Escribe una canción o un artista y presiona Buscar. También puedes pegar un link de YouTube."));
+      : vacio("guardar", "Baja canciones a tu Drive", "Escribe una canción o un artista y presiona Buscar. También puedes pegar un link de YouTube. Lo que bajes queda en tu biblioteca para siempre."));
     return;
   }
   const propio = enBiblioteca(texto);
@@ -140,9 +140,9 @@ export function pintarBuscar(raiz) {
   raizBuscar = raiz;
   if (!$("#q", raiz)) {
     raiz.innerHTML = `
-      <div class="encabezado"><h1>Buscar</h1><button class="icono-btn" data-accion="ajustes" aria-label="Cómo bajar">${ICONOS.ajustes}</button></div>
+      <div class="encabezado"><h1>Descargar</h1><button class="icono-btn" data-accion="ajustes" aria-label="Cómo bajar">${ICONOS.ajustes}</button></div>
       <label class="campo"><span>${ICONOS.buscar}</span>
-        <input id="q" type="search" enterkeyhint="search" placeholder="¿Qué quieres escuchar?" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input id="q" type="search" enterkeyhint="search" placeholder="¿Qué canción quieres bajar?" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
         <button class="limpiar oculto" type="button" aria-label="Borrar">${ICONOS.cerrar}</button></label>
       <div class="carga" id="carga"></div>
       <div id="cuerpoBuscar"></div>`;
@@ -196,7 +196,7 @@ async function copiar(texto) {
 
 const base64url = (texto) => btoa(unescape(encodeURIComponent(texto))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
-function bajar(enlace, nombre, resultado) {
+export function bajar(enlace, nombre, resultado) {
   if (modo() === "pc") return pedir(resultado ? { url: enlace, titulo: resultado.titulo, miniatura: resultado.miniatura, id: resultado.id } : { texto: enlace }, nombre);
   bajarEnIphone(enlace, nombre);
 }
@@ -304,8 +304,8 @@ function abrirAjustes() {
       <div id="pasosIphone">
         <div class="paso"><div class="numero">1</div><div><h4>Instala a-Shell</h4><p>Es gratis. Es la app que descarga la música dentro de tu iPhone.</p>
           <div class="botones"><a class="boton-chico" href="https://apps.apple.com/app/id1473805438">Abrir App Store</a></div></div></div>
-        <div class="paso"><div class="numero">2</div><div><h4>Prepárala (una sola vez)</h4><p>Copia el comando, abre a-Shell, mantén presionado, pega y presiona Enter. Tarda como un minuto.</p>
-          <div class="botones"><button class="boton-chico primario" id="copiarInstalacion">Copiar comando</button><a class="boton-chico" href="ashell://">Abrir a-Shell</a></div></div></div>
+        <div class="paso"><div class="numero">2</div><div><h4>Prepárala (una sola vez)</h4><p>Son dos comandos. Copia el primero, pégalo en a-Shell y presiona Enter; cuando termine, haz lo mismo con el segundo. Uno a la vez.</p>
+          <div class="botones"><button class="boton-chico primario" id="copiarScript">1. Copiar comando</button><button class="boton-chico primario" id="copiarYtdlp">2. Copiar comando</button><a class="boton-chico" href="ashell://">Abrir a-Shell</a></div></div></div>
         <div class="paso"><div class="numero">3</div><div><h4>Listo para bajar</h4><p>Al tocar <b>↓</b> se copia la orden y se abre a-Shell: mantén presionado, pega y presiona Enter. Cuando diga <b>✓ Lista</b>, vuelve aquí.</p></div></div>
         <div class="paso"><div class="numero">★</div><div><h4>Opcional: atajo de un toque</h4><p>Atajo llamado <code>${esc(CONFIG.atajo || "Bajar Musica")}</code> con la acción de a-Shell <b>Ejecutar comando</b>: <code>${COMANDO}</code> + espacio + <b>Entrada de atajo</b>.</p>
           <label class="interruptor"><span>Usar el atajo</span><input type="checkbox" id="usarAtajo"></label>
@@ -328,10 +328,12 @@ function abrirAjustes() {
       if (b) { guardar("modo", b.dataset.modo); pintar(); pintarCuerpo(); refrescarVisibles(); }
     });
     $("#usarAtajo", cuerpo).addEventListener("change", (e) => { guardar("usar_atajo", e.target.checked); pintar(); });
-    $("#copiarInstalacion", cuerpo).addEventListener("click", async () => {
-      const ok = await copiar(`mkdir -p ~/Documents/musica && curl -L ${script} -o ~/Documents/musica/bajar.py && pip install -U yt-dlp`);
-      aviso(ok ? "Comando copiado. Ábrelo en a-Shell, pega y presiona Enter" : "No se pudo copiar", 4000);
-    });
+    const copiarPaso = async (texto, numero) => {
+      const ok = await copiar(texto);
+      aviso(ok ? `Comando ${numero} copiado. Pégalo en a-Shell y presiona Enter` : "No se pudo copiar", 4000);
+    };
+    $("#copiarScript", cuerpo).addEventListener("click", () => copiarPaso(`curl -L ${script} --create-dirs -o ~/Documents/musica/bajar.py`, 1));
+    $("#copiarYtdlp", cuerpo).addEventListener("click", () => copiarPaso("pip install -U yt-dlp", 2));
     pintar();
   });
 }

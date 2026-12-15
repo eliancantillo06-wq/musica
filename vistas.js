@@ -283,6 +283,8 @@ export function pintarInicio(raiz) {
       ${vacio("nota", "Tu biblioteca está vacía", "Busca una canción y bájala. Aparece aquí cuando termine.", `<button class="boton" data-accion="ir-buscar">Buscar canciones</button>`)}`;
     return;
   }
+  const enIphone = cancionesDe(idsGuardadas()).slice(0, 20);
+  const sinRed = !navigator.onLine;
   const rapidos = recientesRapidos();
   const cancionesRapidas = rapidos.filter((r) => r.cancion).map((r) => r.cancion);
   const recientes = recienAgregadas(15);
@@ -292,10 +294,13 @@ export function pintarInicio(raiz) {
   const susArtistas = artistas().slice(0, 12).map((a) => coleccion({ tipo: "artista", id: a.nombre }));
   raiz.innerHTML = `
     <div class="encabezado"><h1>${saludo()}</h1><button class="icono-btn" data-accion="ajustes" aria-label="Cómo bajar">${ICONOS.ajustes}</button></div>
+    ${sinRed ? `<div class="banda banda-offline">${ICONOS.guardado}<div><b>Sin internet.</b> Suena lo que tienes guardado en el iPhone (${enIphone.length}).</div></div>` : ""}
+    ${sinRed ? seccionCanciones("en-iphone", "En tu iPhone", enIphone) : ""}
     <div class="rapidos">${rapidos.map((r) => r.cancion
       ? `<button class="rapido" data-cancion="${esc(r.cancion.id)}" data-indice="${cancionesRapidas.indexOf(r.cancion)}">${tapaCancion(r.cancion)}<span>${esc(separar(r.cancion.nombre).titulo)}</span></button>`
       : `<button class="rapido" data-abrir="${r.coleccion.tipo}" data-id="${esc(r.coleccion.id)}">${r.coleccion.tapa(r.coleccion.redonda ? "" : "")}<span>${esc(r.coleccion.titulo)}</span></button>`).join("")}</div>
     <button class="boton-mezcla" data-accion="mezcla">${ICONOS.aleatorio}<span>Mezcla de todo</span><small>${plural(estado.canciones.length, "canción", "canciones")}</small></button>
+    ${sinRed ? "" : seccionCanciones("en-iphone", "En tu iPhone · sin internet", enIphone)}
     ${seccionCanciones("recientes", "Recién agregadas", recientes)}
     ${seccionCanciones("escuchadas", "Más escuchadas", escuchadas)}
     ${seccionCanciones("gustan", "Tus favoritas", gustan)}
@@ -304,7 +309,7 @@ export function pintarInicio(raiz) {
     <div style="height:18px"></div>`;
   $(".rapidos", raiz).canciones = cancionesRapidas;
   $(".rapidos", raiz).origen = { tipo: "inicio", id: "inicio", titulo: "Inicio" };
-  [["recientes", recientes, "Recién agregadas"], ["escuchadas", escuchadas, "Más escuchadas"], ["gustan", gustan, "Tus favoritas"]].forEach(([clave, canciones, titulo]) => {
+  [["en-iphone", enIphone, "En tu iPhone"], ["recientes", recientes, "Recién agregadas"], ["escuchadas", escuchadas, "Más escuchadas"], ["gustan", gustan, "Tus favoritas"]].forEach(([clave, canciones, titulo]) => {
     const fila = $(`[data-seccion="${clave}"]`, raiz);
     if (fila) { fila.canciones = canciones; fila.origen = { tipo: clave === "gustan" ? "favoritas" : "inicio", id: clave === "gustan" ? "favoritas" : clave, titulo }; }
   });

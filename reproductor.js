@@ -19,7 +19,30 @@ let repetir = "no";
 let urlAudio = null;
 const precargado = { id: null, blob: null };
 
+let externa = null;
+
 export const actual = () => sonando;
+export const fuenteExterna = () => externa;
+
+export function usarFuenteExterna(fuente) {
+  externa = fuente;
+  if (!audio.paused) audio.pause();
+  pintarExterna();
+}
+
+export function pintarExterna() {
+  if (!externa) return;
+  $("#mini .nombre").textContent = externa.titulo;
+  $("#mini .artista").textContent = externa.artista;
+  const portada = $("#mini .portada");
+  portada.outerHTML = `<div class="tapa portada">${externa.imagen ? `<img alt="" src="${esc(externa.imagen)}">` : ICONOS.youtube}</div>`;
+  $("#mini").style.setProperty("--color", "48,20,20");
+  $("#mini .linea i").style.width = "0";
+  $("#miniCorazon").classList.add("oculto");
+  $("#mini").classList.add("visible");
+  document.body.classList.add("sonando");
+  pintarControles();
+}
 
 function armarOrden(inicio) {
   orden = contexto.map((_, i) => i);
@@ -88,6 +111,11 @@ async function obtenerBlob(c) {
 
 async function tocar(c) {
   if (!c) return;
+  if (externa) {
+    externa.pausar();
+    externa = null;
+    $("#miniCorazon").classList.remove("oculto");
+  }
   sonando = c;
   const { artista, titulo } = separar(c.nombre);
   textos(titulo, artista || "Cargando…");
@@ -142,11 +170,13 @@ async function precargar() {
 }
 
 export function alternar() {
+  if (externa) return externa.alternar();
   if (!sonando) return;
   if (audio.paused) audio.play().catch(() => {}); else audio.pause();
 }
 
 export function mover(paso) {
+  if (externa) return paso > 0 ? externa.siguiente() : externa.anterior();
   if (!sonando) return;
   if (paso < 0) {
     if (audio.currentTime > 3 || posicion <= 0) { audio.currentTime = 0; return; }
@@ -180,7 +210,7 @@ export function agregarACola(c) {
 
 function pintarControles() {
   const icono = audio.paused ? ICONOS.play : ICONOS.pausa;
-  $("#miniPlay").innerHTML = icono;
+  $("#miniPlay").innerHTML = externa ? (externa.pausado() ? ICONOS.play : ICONOS.pausa) : icono;
   $("#grandePlay").innerHTML = icono;
 }
 
@@ -300,7 +330,7 @@ export function iniciarReproductor() {
   pintarModos();
   $("#miniPlay").addEventListener("click", (e) => { e.stopPropagation(); alternar(); });
   $("#miniCorazon").addEventListener("click", (e) => { e.stopPropagation(); if (sonando) alternarFavorita(sonando.id); });
-  $("#mini").addEventListener("click", abrirGrande);
+  $("#mini").addEventListener("click", () => (externa ? externa.abrir() : abrirGrande()));
   $("#cerrarGrande").addEventListener("click", cerrarGrande);
   $("#grandePlay").addEventListener("click", alternar);
   $("#siguiente").addEventListener("click", () => mover(1));
