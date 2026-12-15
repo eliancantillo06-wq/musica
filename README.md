@@ -1,6 +1,9 @@
 # Música
 
-App web para escuchar desde el iPhone las canciones que el Descargador de Música guarda en Google Drive, y pedir canciones nuevas que el PC baja cuando está prendido.
+Tu música de Google Drive en el iPhone, con Inicio, Buscar, Tu biblioteca, listas, favoritas y reproductor tipo Spotify.
 
-- `config.js`: ID de cliente de Google y nombre de la carpeta en Drive.
-- Se publica con GitHub Pages desde la rama `main`.
+- Ábrela en Safari y toca Compartir → "Agregar a pantalla de inicio".
+- Las listas, favoritas y lo que escuchas se guardan en `_app-musica.json` dentro de la carpeta de música de tu Drive.
+- Para bajar canciones en el iPhone se usa a-Shell con `bajar.py` (instrucciones en el botón de ajustes de la app).
+
+Todos los archivos van sueltos en la raíz del repositorio (sin carpetas).
