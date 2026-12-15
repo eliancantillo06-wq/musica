@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Música">
+<meta name="theme-color" content="#0c0e13">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Música</title>
+<script src="config.js"></script>
+<style>
+:root {
+  --fondo: #0c0e13; --tarjeta: #171b25; --hover: #1f2431; --borde: #262c3b;
+  --acento: #7c5cff; --acento2: #ab98ff; --suave: #221c42;
+  --texto: #eef0f6; --texto2: #a2a9ba; --texto3: #646c82;
+  --exito: #3ddc97; --exito-suave: #12302a; --error: #ff6b81; --aviso: #ffb547;
+  --arriba: env(safe-area-inset-top); --abajo: env(safe-area-inset-bottom);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--fondo); color: var(--texto); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+body { min-height: 100vh; padding-bottom: calc(96px + var(--abajo)); overscroll-behavior-y: none; }
+body.sonando { padding-bottom: calc(170px + var(--abajo)); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+svg { display: block; }
+.oculto { display: none !important; }
+
+/* Entrar */
+#entrar { min-height: 100vh; display: grid; place-items: center; padding: calc(var(--arriba) + 30px) 28px calc(var(--abajo) + 30px); text-align: center; }
+#entrar .logo { width: 96px; height: 96px; margin: 0 auto 26px; border-radius: 26px; background: linear-gradient(145deg, #9278ff, #6a48f5); display: grid; place-items: center; color: #fff; box-shadow: 0 18px 50px rgba(124,92,255,.35); }
+#entrar .logo svg { width: 48px; height: 48px; }
+#entrar h1 { font-size: 30px; letter-spacing: -.5px; }
+#entrar p { color: var(--texto2); margin: 10px auto 30px; max-width: 300px; line-height: 1.45; font-size: 15px; }
+.google { display: inline-flex; align-items: center; gap: 12px; padding: 0 24px; height: 52px; border-radius: 26px; background: #fff; color: #1f1f1f; font-weight: 650; font-size: 16px; }
+.google svg { width: 22px; height: 22px; }
+#entrar small { display: block; color: var(--texto3); margin-top: 18px; font-size: 12.5px; line-height: 1.4; }
+
+/* Secciones */
+.seccion { display: none; }
+.seccion.activa { display: block; animation: aparecer .18s ease; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(6px); } }
+header { position: sticky; top: 0; z-index: 5; padding: calc(var(--arriba) + 14px) 18px 12px; background: linear-gradient(var(--fondo) 82%, rgba(12,14,19,0)); }
+.fila-titulo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+h1 { font-size: 32px; font-weight: 800; letter-spacing: -.6px; }
+.sub { color: var(--texto2); font-size: 13.5px; margin-top: 3px; min-height: 18px; }
+.icono-btn { width: 40px; height: 40px; border-radius: 20px; background: var(--tarjeta); color: var(--texto2); display: grid; place-items: center; flex: none; }
+.icono-btn svg { width: 19px; height: 19px; }
+.icono-btn.girando svg { animation: girar .8s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.campo { margin-top: 14px; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 14px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; transition: border-color .2s; }
+.campo:focus-within { border-color: var(--acento); }
+.campo svg { width: 20px; height: 20px; color: var(--texto3); flex: none; }
+.campo input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--texto); font-size: 17px; }
+.campo input::placeholder { color: var(--texto3); }
+.campo input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.chips-filtro { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+.chips-filtro::-webkit-scrollbar { display: none; }
+.chip { flex: none; padding: 8px 14px; border-radius: 17px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto2); font-size: 13.5px; font-weight: 600; }
+.chip.activo { background: var(--suave); border-color: var(--acento); color: var(--acento2); }
+.carga { height: 3px; margin: 10px 4px 0; border-radius: 2px; }
+.carga.activa { background: linear-gradient(90deg, transparent, var(--acento), transparent) no-repeat; background-size: 45% 100%; animation: barrido 1s linear infinite; }
+@keyframes barrido { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+
+.banda { margin: 0 14px 10px; padding: 12px 14px; border-radius: 16px; display: flex; align-items: center; gap: 12px; font-size: 13.5px; line-height: 1.4; background: var(--suave); }
+.banda svg { width: 20px; height: 20px; flex: none; color: var(--acento2); }
+.banda .accion { margin-left: auto; flex: none; padding: 8px 14px; border-radius: 15px; background: var(--acento); color: #fff; font-weight: 650; font-size: 13px; }
+.banda.aviso { background: #33270f; }
+.banda.aviso svg { color: var(--aviso); }
+
+.lista { display: flex; flex-direction: column; gap: 8px; padding: 2px 14px 10px; }
+.tarjeta { display: flex; align-items: center; gap: 12px; padding: 9px 10px; background: var(--tarjeta); border-radius: 16px; }
+.tarjeta.sonando { background: var(--suave); }
+.tarjeta.apagada { opacity: .45; }
+.cuadro { width: 46px; height: 46px; flex: none; border-radius: 12px; background: var(--hover); color: var(--texto3); display: grid; place-items: center; position: relative; }
+.cuadro svg { width: 21px; height: 21px; }
+.tarjeta.sonando .cuadro { background: var(--acento); color: #fff; }
+.mini { width: 100px; height: 56px; flex: none; border-radius: 11px; object-fit: cover; background: var(--hover); }
+.info { flex: 1; min-width: 0; }
+.titulo { font-size: 15px; font-weight: 650; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.meta { font-size: 12.5px; color: var(--texto2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+.meta.ok { color: var(--exito); }
+.meta.mal { color: var(--error); white-space: normal; }
+.meta svg { width: 13px; height: 13px; flex: none; }
+.offline { color: var(--exito); }
+.insignia { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; color: var(--exito); background: var(--exito-suave); }
+.barra { height: 4px; margin-top: 7px; border-radius: 2px; background: var(--borde); overflow: hidden; }
+.barra i { display: block; height: 100%; border-radius: 2px; background: var(--acento); transition: width .3s ease; }
+
+.acciones { display: flex; gap: 6px; flex: none; }
+.btn { width: 42px; height: 42px; flex: none; border-radius: 21px; display: grid; place-items: center; background: var(--acento); color: #fff; transition: transform .12s; }
+.btn:active { transform: scale(.92); }
+.btn svg { width: 19px; height: 19px; }
+.btn.sec { background: var(--hover); color: var(--texto2); }
+.btn.ok { background: var(--exito-suave); color: var(--exito); }
+.btn.anillo { background: conic-gradient(var(--acento) calc(var(--p) * 360deg), var(--borde) 0); position: relative; }
+.btn.anillo::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--tarjeta); }
+.btn.anillo svg { position: relative; z-index: 1; color: var(--acento2); width: 15px; height: 15px; }
+
+.vacio { text-align: center; padding: 46px 28px 10px; color: var(--texto2); font-size: 14.5px; line-height: 1.45; }
+.vacio .circulo { width: 78px; height: 78px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: var(--suave); color: var(--acento2); }
+.vacio .circulo svg { width: 34px; height: 34px; }
+.vacio h3 { color: var(--texto); font-size: 19px; margin-bottom: 6px; }
+.vacio .boton { margin-top: 18px; display: inline-block; padding: 11px 20px; border-radius: 22px; background: var(--acento); color: #fff; font-weight: 650; font-size: 14.5px; }
+
+nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; padding-bottom: var(--abajo); background: rgba(17,20,27,.88); backdrop-filter: saturate(160%) blur(20px); -webkit-backdrop-filter: saturate(160%) blur(20px); border-top: 1px solid var(--borde); }
+nav button { flex: 1; position: relative; padding: 9px 0 8px; color: var(--texto3); font-size: 10.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+nav button svg { width: 25px; height: 25px; }
+nav button.activo { color: var(--acento2); }
+.contador { position: absolute; top: 5px; left: calc(50% + 7px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--acento); color: #fff; font-size: 10.5px; font-weight: 700; display: none; place-items: center; }
+.contador.visible { display: grid; }
+
+/* Reproductor pequeño */
+#mini { position: fixed; left: 8px; right: 8px; bottom: calc(64px + var(--abajo)); z-index: 9; display: none; align-items: center; gap: 10px; padding: 8px 8px 8px 8px; border-radius: 18px; background: rgba(31,36,49,.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--borde); box-shadow: 0 10px 30px rgba(0,0,0,.45); overflow: hidden; }
+#mini.visible { display: flex; animation: aparecer .2s ease; }
+#mini .portada { width: 44px; height: 44px; border-radius: 10px; flex: none; background: var(--suave) center/cover; display: grid; place-items: center; color: var(--acento2); }
+#mini .portada svg { width: 20px; height: 20px; }
+#mini .portada.con-imagen svg { display: none; }
+#mini .textos { flex: 1; min-width: 0; }
+#mini .nombre { font-size: 14px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mini .artista { font-size: 12px; color: var(--texto2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+#mini .control { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; flex: none; }
+#mini .control svg { width: 22px; height: 22px; }
+#mini .linea { position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; background: rgba(255,255,255,.08); border-radius: 1px; }
+#mini .linea i { display: block; height: 100%; background: var(--acento2); width: 0; border-radius: 1px; }
+
+/* Reproductor grande */
+#grande { position: fixed; inset: 0; z-index: 30; background: linear-gradient(180deg, #2a2257 0%, #12141c 55%, #0c0e13 100%); padding: calc(var(--arriba) + 12px) 26px calc(var(--abajo) + 26px); display: flex; flex-direction: column; transform: translateY(100%); transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+#grande.visible { transform: translateY(0); }
+#grande .barra-sup { display: flex; align-items: center; justify-content: space-between; }
+#grande .barra-sup span { font-size: 12.5px; font-weight: 700; color: var(--texto2); letter-spacing: .4px; text-transform: uppercase; }
+#grande .portada { width: 100%; aspect-ratio: 1; max-width: 360px; margin: 26px auto 0; border-radius: 22px; background: var(--suave) center/cover; display: grid; place-items: center; color: var(--acento2); box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+#grande .portada svg { width: 90px; height: 90px; }
+#grande .portada.con-imagen svg { display: none; }
+#grande .datos { margin-top: 28px; display: flex; align-items: center; gap: 12px; }
+#grande .datos div { flex: 1; min-width: 0; }
+#grande .nombre { font-size: 22px; font-weight: 750; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#grande .artista { font-size: 16px; color: var(--texto2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#grande input[type=range] { width: 100%; margin-top: 22px; -webkit-appearance: none; appearance: none; height: 5px; border-radius: 3px; background: linear-gradient(var(--texto), var(--texto)) 0/var(--avance, 0%) 100% no-repeat, rgba(255,255,255,.18); outline: none; }
+#grande input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+#grande .tiempos { display: flex; justify-content: space-between; font-size: 12px; color: var(--texto2); margin-top: 8px; font-variant-numeric: tabular-nums; }
+#grande .controles { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; padding: 0 6px; }
+#grande .controles button { display: grid; place-items: center; color: var(--texto); }
+#grande .controles .chico svg { width: 24px; height: 24px; color: var(--texto2); }
+#grande .controles .chico.activo svg { color: var(--acento2); }
+#grande .controles .medio svg { width: 36px; height: 36px; }
+#grande .controles .play { width: 74px; height: 74px; border-radius: 37px; background: #fff; color: #12141c; }
+#grande .controles .play svg { width: 32px; height: 32px; }
+
+.aviso { position: fixed; left: 50%; bottom: calc(80px + var(--abajo)); z-index: 40; max-width: 88vw; width: max-content; padding: 12px 16px; border-radius: 15px; background: #1d2333; border: 1px solid var(--borde); color: var(--texto); font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.45); opacity: 0; transform: translate(-50%, 16px); transition: opacity .22s, transform .22s; pointer-events: none; }
+body.sonando .aviso { bottom: calc(150px + var(--abajo)); }
+.aviso.visible { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+
+<div id="entrar" class="oculto">
+  <div>
+    <div class="logo" data-icono="nota"></div>
+    <h1>Tu música, donde sea</h1>
+    <p>Entra con la misma cuenta de Google que usa el PC para ver tus canciones y pedir nuevas.</p>
+    <button class="google" id="botonEntrar">
+      <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Entrar con Google
+    </button>
+    <small id="notaEntrar">Es tu app de prueba: Google te va a avisar que no está verificada.<br>Toca “Avanzado” y luego “Ir a Música”.</small>
+  </div>
+</div>
+
+<div id="app" class="oculto">
+  <section id="biblioteca" class="seccion activa">
+    <header>
+      <div class="fila-titulo">
+        <h1>Biblioteca</h1>
+        <button class="icono-btn" id="refrescarBiblioteca" aria-label="Actualizar" data-icono="refrescar"></button>
+      </div>
+      <label class="campo">
+        <span data-icono="buscar"></span>
+        <input id="filtro" type="search" placeholder="Filtrar canciones" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <div class="chips-filtro">
+        <button class="chip activo" data-filtro="todas">Todas</button>
+        <button class="chip" data-filtro="offline">Sin internet</button>
+        <button class="chip" id="mezclar">Aleatorio</button>
+      </div>
+      <div class="sub" id="resumenBiblioteca"></div>
+    </header>
+    <div id="bandaBiblioteca"></div>
+    <div class="lista" id="listaBiblioteca"></div>
+  </section>
+
+  <section id="buscar" class="seccion">
+    <header>
+      <h1>Buscar</h1>
+      <label class="campo">
+        <span data-icono="buscar"></span>
+        <input id="q" type="search" placeholder="Canción, artista o link" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <div class="carga" id="carga"></div>
+      <div class="sub" id="infoBusqueda">Escribe y toca Buscar. Lo que pidas se baja cuando prendas el PC.</div>
+    </header>
+    <div class="lista" id="resultados"></div>
+  </section>
+
+  <section id="pedidos" class="seccion">
+    <header>
+      <div class="fila-titulo">
+        <h1>Pedidos</h1>
+        <button class="icono-btn" id="refrescarPedidos" aria-label="Actualizar" data-icono="refrescar"></button>
+      </div>
+      <div class="sub">Se descargan solos cuando el PC está prendido con el programa abierto.</div>
+    </header>
+    <div class="lista" id="listaPedidos"></div>
+  </section>
+
+  <div id="mini">
+    <div class="portada" data-icono-dentro="nota"></div>
+    <div class="textos"><div class="nombre"></div><div class="artista"></div></div>
+    <button class="control" id="miniPlay" aria-label="Reproducir"></button>
+    <button class="control" id="miniSiguiente" aria-label="Siguiente" data-icono="siguiente"></button>
+    <div class="linea"><i></i></div>
+  </div>
+
+  <div id="grande" aria-hidden="true">
+    <div class="barra-sup">
+      <button class="icono-btn" id="cerrarGrande" aria-label="Cerrar" data-icono="abajo"></button>
+      <span>Sonando</span>
+      <button class="icono-btn" id="guardarGrande" aria-label="Guardar sin internet" data-icono="guardar"></button>
+    </div>
+    <div class="portada" data-icono-dentro="nota"></div>
+    <div class="datos"><div><div class="nombre"></div><div class="artista"></div></div></div>
+    <input type="range" id="progreso" min="0" max="1000" value="0">
+    <div class="tiempos"><span id="actual">0:00</span><span id="total">0:00</span></div>
+    <div class="controles">
+      <button class="chico" id="aleatorio" aria-label="Aleatorio" data-icono="aleatorio"></button>
+      <button class="medio" id="anterior" aria-label="Anterior" data-icono="anterior"></button>
+      <button class="play" id="grandePlay" aria-label="Reproducir"></button>
+      <button class="medio" id="siguiente" aria-label="Siguiente" data-icono="siguiente"></button>
+      <button class="chico" id="repetir" aria-label="Repetir" data-icono="repetir"></button>
+    </div>
+  </div>
+
+  <nav>
+    <button data-seccion="biblioteca" class="activo"><span data-icono="biblioteca"></span>Biblioteca</button>
+    <button data-seccion="buscar"><span data-icono="buscar"></span>Buscar</button>
+    <button data-seccion="pedidos"><span data-icono="pedidos"></span>Pedidos<span class="contador" id="contadorPedidos"></span></button>
+  </nav>
+</div>
+
+<div class="aviso" id="aviso"></div>
+<audio id="audio" playsinline preload="auto"></audio>
+
+<script>
+const CONFIG = window.CONFIG || {};
+const ALCANCES = "https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/youtube.readonly";
+const DRIVE = "https://www.googleapis.com/drive/v3";
+const SUBIDA = "https://www.googleapis.com/upload/drive/v3";
+const YOUTUBE = "https://www.googleapis.com/youtube/v3";
+const REDIRECCION = location.origin + location.pathname.replace(/index\.html$/, "");
+const CACHE_CANCIONES = "canciones-v1";
+
+const $ = (s) => document.querySelector(s);
+const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const relleno = (d) => `<svg viewBox="0 0 24 24" fill="currentColor">${d}</svg>`;
+const ICONOS = {
+  buscar: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>'),
+  nota: svg('<path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),
+  biblioteca: svg('<rect x="3.5" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><path d="m16.5 5.2 3.8-.9 3 15-3.8.9z"/>'),
+  pedidos: svg('<path d="M12 3v12M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>'),
+  guardar: svg('<path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M4.5 19.5h15"/>'),
+  listo: svg('<path d="m5 12.5 4.5 4.5L19 7"/>'),
+  nube: svg('<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5a3.75 3.75 0 0 1-.75 7.5z"/>'),
+  cerrar: svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
+  refrescar: svg('<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>'),
+  reloj: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  abajo: svg('<path d="m6 9 6 6 6-6"/>'),
+  play: relleno('<path d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2a1 1 0 0 0 0-1.8L8.6 3.9C7.9 3.5 7 4 7 4.8z"/>'),
+  pausa: relleno('<rect x="6" y="4.5" width="4.2" height="15" rx="1.3"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.3"/>'),
+  siguiente: relleno('<path d="M4.5 6v12c0 .7.8 1.2 1.4.8L14 13.2V18h2.5V6H14v4.8L5.9 5.2c-.6-.4-1.4.1-1.4.8z"/><rect x="17.5" y="6" width="2.5" height="12" rx="1"/>'),
+  anterior: relleno('<path d="M19.5 6v12c0 .7-.8 1.2-1.4.8L10 13.2V18H7.5V6H10v4.8l8.1-5.6c.6-.4 1.4.1 1.4.8z"/><rect x="4" y="6" width="2.5" height="12" rx="1"/>'),
+  aleatorio: svg('<path d="M16 4h4v4M4 20 20 4M20 16v4h-4M15 15l5 5M4 4l5 5"/>'),
+  repetir: svg('<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11.5V10a4 4 0 0 1 4-4h13"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 12.5V14a4 4 0 0 1-4 4h-13"/>'),
+  alerta: svg('<path d="M12 8v5M12 16.5v.5"/><path d="M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'),
+};
+document.querySelectorAll("[data-icono]").forEach((e) => { e.innerHTML = ICONOS[e.dataset.icono]; });
+document.querySelectorAll("[data-icono-dentro]").forEach((e) => { e.innerHTML = ICONOS[e.dataset.iconoDentro]; });
+
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const decodificar = (t) => { const a = document.createElement("textarea"); a.innerHTML = t; return a.value; };
+const esLink = (t) => /^(https?:\/\/|www\.)/i.test(t);
+const leer = (clave, defecto) => { try { return JSON.parse(localStorage.getItem(clave)) ?? defecto; } catch { return defecto; } };
+const guardar = (clave, valor) => localStorage.setItem(clave, JSON.stringify(valor));
+const tiempo = (s) => !isFinite(s) ? "0:00" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const tamano = (b) => b > 1048576 ? `${(b / 1048576).toFixed(1).replace(".", ",")} MB` : `${Math.round(b / 1024)} KB`;
+const normalizar = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+  .replace(/[\(\[][^\)\]]*[\)\]]/g, " ").replace(/\|.*$/, " ").replace(/[^a-z0-9]+/g, " ").trim();
+
+function aviso(texto, ms = 2800) {
+  const caja = $("#aviso");
+  caja.textContent = texto;
+  caja.classList.add("visible");
+  clearTimeout(aviso.tarea);
+  aviso.tarea = setTimeout(() => caja.classList.remove("visible"), ms);
+}
+
+function vacio(icono, titulo, texto, boton) {
+  return `<div class="vacio"><div class="circulo">${ICONOS[icono]}</div><h3>${esc(titulo)}</h3><div>${texto}</div>${boton || ""}</div>`;
+}
+
+/* ---------- Sesión con Google ---------- */
+class SesionVencida extends Error {}
+
+function sesion() {
+  const s = leer("sesion", null);
+  return s && s.expira > Date.now() + 60000 ? s : null;
+}
+
+function entrar() {
+  if (!CONFIG.clienteGoogle || CONFIG.clienteGoogle.startsWith("PEGA_")) {
+    aviso("Falta poner el ID de cliente de Google en config.js");
+    return;
+  }
+  const estado = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+  localStorage.setItem("estado_oauth", estado);
+  const parametros = new URLSearchParams({
+    client_id: CONFIG.clienteGoogle, redirect_uri: REDIRECCION, response_type: "token",
+    scope: ALCANCES, include_granted_scopes: "true", state: estado,
+  });
+  location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + parametros;
+}
+
+function recibirRespuestaGoogle() {
+  if (!/access_token=|error=/.test(location.hash)) return;
+  const p = new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null, "", location.pathname + location.search);
+  if (p.get("error")) {
+    setTimeout(() => aviso(p.get("error") === "access_denied" ? "No diste permiso. Vuelve a intentarlo." : "No se pudo entrar: " + p.get("error")), 300);
+    return;
+  }
+  if (p.get("state") !== localStorage.getItem("estado_oauth")) return;
+  localStorage.removeItem("estado_oauth");
+  guardar("sesion", {
+    token: p.get("access_token"),
+    expira: Date.now() + Number(p.get("expires_in") || 3600) * 1000,
+    youtube: (p.get("scope") || "").includes("youtube"),
+  });
+  guardar("ya_entro", true);
+}
+
+async function google(url, opciones = {}) {
+  const s = sesion();
+  if (!s) throw new SesionVencida();
+  let respuesta;
+  try {
+    respuesta = await fetch(url, { ...opciones, headers: { ...(opciones.headers || {}), Authorization: "Bearer " + s.token } });
+  } catch {
+    throw new Error("Sin conexión a internet");
+  }
+  if (respuesta.status === 401) {
+    localStorage.removeItem("sesion");
+    throw new SesionVencida();
+  }
+  if (!respuesta.ok) {
+    const cuerpo = await respuesta.json().catch(() => ({}));
+    const razon = cuerpo.error?.errors?.[0]?.reason || cuerpo.error?.status || "";
+    const error = new Error(cuerpo.error?.message || `Error ${respuesta.status}`);
+    error.razon = razon;
+    error.estado = respuesta.status;
+    throw error;
+  }
+  return respuesta;
+}
+
+const json = async (url, opciones) => (await google(url, opciones)).json();
+
+function manejarError(error, donde) {
+  if (error instanceof SesionVencida) {
+    mostrarBandaSesion();
+    return "Tu sesión de Google se venció.";
+  }
+  return error.message;
+}
+
+/* ---------- Google Drive ---------- */
+const comillas = (t) => t.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+async function buscarCarpeta(nombre, padre, crear) {
+  const clave = `carpeta:${padre || "root"}:${nombre}`;
+  const guardada = leer(clave, null);
+  if (guardada) return guardada;
+  const consulta = `name='${comillas(nombre)}' and mimeType='application/vnd.google-apps.folder' and trashed=false and '${padre || "root"}' in parents`;
+  const r = await json(`${DRIVE}/files?` + new URLSearchParams({ q: consulta, fields: "files(id)", pageSize: 5 }));
+  let id = r.files?.[0]?.id;
+  if (!id && crear) {
+    const nueva = await json(`${DRIVE}/files?fields=id`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: nombre, mimeType: "application/vnd.google-apps.folder", parents: [padre || "root"] }),
+    });
+    id = nueva.id;
+  }
+  if (id) guardar(clave, id);
+  return id || null;
+}
+
+async function listarCanciones() {
+  const carpeta = await buscarCarpeta(CONFIG.carpeta, null, false);
+  if (!carpeta) return null;
+  const canciones = [];
+  let pagina = "";
+  do {
+    const p = new URLSearchParams({
+      q: `'${carpeta}' in parents and trashed=false and mimeType contains 'audio/'`,
+      fields: "nextPageToken,files(id,name,size,createdTime,mimeType)", pageSize: 1000, orderBy: "createdTime desc",
+    });
+    if (pagina) p.set("pageToken", pagina);
+    const r = await json(`${DRIVE}/files?${p}`);
+    canciones.push(...(r.files || []));
+    pagina = r.nextPageToken;
+  } while (pagina);
+  return canciones.map((f) => ({
+    id: f.id, nombre: f.name.replace(/\.[^.]+$/, ""), ext: (f.name.split(".").pop() || "").toUpperCase(),
+    tamano: Number(f.size || 0), tipo: f.mimeType,
+  }));
+}
+
+async function bajarArchivo(id, alAvanzar) {
+  const respuesta = await google(`${DRIVE}/files/${id}?alt=media`);
+  const total = Number(respuesta.headers.get("Content-Length") || 0);
+  if (!respuesta.body || !total || !alAvanzar) return respuesta.blob();
+  const lector = respuesta.body.getReader();
+  const partes = [];
+  let recibido = 0;
+  for (;;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    partes.push(value);
+    recibido += value.length;
+    alAvanzar(recibido / total);
+  }
+  return new Blob(partes, { type: respuesta.headers.get("Content-Type") || "audio/mpeg" });
+}
+
+/* ---------- Canciones sin internet ---------- */
+let sinInternet = new Set(leer("sin_internet", []));
+const claveCache = (id) => new Request(`${location.pathname.replace(/index\.html$/, "")}sin-internet/${id}`);
+
+async function blobGuardado(id) {
+  if (!("caches" in window)) return null;
+  const r = await (await caches.open(CACHE_CANCIONES)).match(claveCache(id));
+  return r ? r.blob() : null;
+}
+
+const descargando = {};
+async function guardarSinInternet(cancion) {
+  if (sinInternet.has(cancion.id) || descargando[cancion.id] !== undefined) return;
+  descargando[cancion.id] = 0;
+  pintarBiblioteca();
+  try {
+    const blob = await bajarArchivo(cancion.id, (avance) => { descargando[cancion.id] = avance; actualizarAnillo(cancion.id); });
+    await (await caches.open(CACHE_CANCIONES)).put(claveCache(cancion.id), new Response(blob, { headers: { "Content-Type": blob.type } }));
+    sinInternet.add(cancion.id);
+    guardar("sin_internet", [...sinInternet]);
+    if (navigator.storage?.persist) navigator.storage.persist();
+  } catch (error) {
+    aviso(manejarError(error));
+  } finally {
+    delete descargando[cancion.id];
+    pintarBiblioteca();
+    actualizarBotonGuardarGrande();
+  }
+}
+
+async function quitarSinInternet(cancion) {
+  await (await caches.open(CACHE_CANCIONES)).delete(claveCache(cancion.id));
+  sinInternet.delete(cancion.id);
+  guardar("sin_internet", [...sinInternet]);
+  pintarBiblioteca();
+  actualizarBotonGuardarGrande();
+  aviso("Ya no ocupa espacio en el iPhone");
+}
+
+/* ---------- Biblioteca ---------- */
+let canciones = leer("biblioteca", []);
+let filtroModo = "todas";
+
+function mostrarBandaSesion() {
+  $("#bandaBiblioteca").innerHTML = `<div class="banda">${ICONOS.reloj}<div>Tu sesión de Google se venció. Las canciones guardadas siguen sonando.</div><button class="accion" id="reentrar">Entrar</button></div>`;
+  $("#reentrar").addEventListener("click", entrar);
+}
+
+async function cargarBiblioteca() {
+  const boton = $("#refrescarBiblioteca");
+  boton.classList.add("girando");
+  try {
+    const lista = await listarCanciones();
+    $("#bandaBiblioteca").innerHTML = "";
+    if (lista === null) {
+      canciones = [];
+      $("#listaBiblioteca").innerHTML = vacio("nube", "Todavía no hay carpeta",
+        `En el programa del PC entra a <b>Celular</b> y toca <b>Usar Google Drive</b>. Las canciones que bajes aparecerán aquí.`);
+      $("#resumenBiblioteca").textContent = "";
+      return;
+    }
+    canciones = lista;
+    guardar("biblioteca", canciones);
+    pintarBiblioteca();
+  } catch (error) {
+    const mensaje = manejarError(error);
+    if (!(error instanceof SesionVencida)) {
+      $("#bandaBiblioteca").innerHTML = `<div class="banda aviso">${ICONOS.alerta}<div>${esc(mensaje)}. Mostrando lo último que viste.</div></div>`;
+    }
+    pintarBiblioteca();
+  } finally {
+    boton.classList.remove("girando");
+  }
+}
+
+function visibles() {
+  const palabras = $("#filtro").value.toLowerCase().split(/\s+/).filter(Boolean);
+  return canciones.filter((c) =>
+    (filtroModo !== "offline" || sinInternet.has(c.id)) && palabras.every((p) => c.nombre.toLowerCase().includes(p))
+  );
+}
+
+function botonGuardar(c) {
+  if (descargando[c.id] !== undefined) {
+    return `<button class="btn anillo" style="--p:${descargando[c.id]}" data-guardar="${esc(c.id)}" aria-label="Guardando">${ICONOS.guardar}</button>`;
+  }
+  if (sinInternet.has(c.id)) return `<button class="btn ok" data-quitar="${esc(c.id)}" aria-label="Guardada sin internet">${ICONOS.listo}</button>`;
+  return `<button class="btn sec" data-guardar="${esc(c.id)}" aria-label="Guardar sin internet">${ICONOS.guardar}</button>`;
+}
+
+function actualizarAnillo(id) {
+  const boton = document.querySelector(`[data-guardar="${CSS.escape(id)}"]`);
+  if (boton && boton.classList.contains("anillo")) boton.style.setProperty("--p", descargando[id]);
+}
+
+function pintarBiblioteca() {
+  const lista = visibles();
+  const guardadas = canciones.filter((c) => sinInternet.has(c.id)).length;
+  $("#resumenBiblioteca").textContent = canciones.length
+    ? `${canciones.length} canci${canciones.length === 1 ? "ón" : "ones"} · ${guardadas} sin internet`
+    : "";
+  if (!canciones.length) {
+    if (!$("#listaBiblioteca").innerHTML.includes("circulo")) {
+      $("#listaBiblioteca").innerHTML = vacio("nota", "Tu biblioteca está vacía", "Busca una canción y pídela. Se baja cuando prendas el PC.");
+    }
+    return;
+  }
+  if (!lista.length) {
+    $("#listaBiblioteca").innerHTML = filtroModo === "offline"
+      ? vacio("guardar", "Nada guardado aún", "Toca la flecha de una canción para oírla sin internet.")
+      : vacio("buscar", "Nada coincide", "Prueba con otra palabra.");
+    return;
+  }
+  const conexion = navigator.onLine && sesion();
+  $("#listaBiblioteca").innerHTML = lista.slice(0, 400).map((c) => {
+    const [artista, titulo] = separar(c.nombre);
+    const guardada = sinInternet.has(c.id);
+    const clases = ["tarjeta", actual?.id === c.id ? "sonando" : "", !conexion && !guardada ? "apagada" : ""].join(" ");
+    return `
+      <div class="${clases}" data-cancion="${esc(c.id)}">
+        <div class="cuadro">${actual?.id === c.id && !audio.paused ? ICONOS.pausa : ICONOS.nota}</div>
+        <div class="info">
+          <div class="titulo">${esc(titulo)}</div>
+          <div class="meta">${guardada ? `<span class="offline">${ICONOS.listo}</span>` : ""}${esc([artista, c.ext, tamano(c.tamano)].filter(Boolean).join(" · "))}</div>
+        </div>
+        <div class="acciones">${botonGuardar(c)}</div>
+      </div>`;
+  }).join("");
+}
+
+function separar(nombre) {
+  const partes = nombre.split(/\s+[-–—]\s+/);
+  return partes.length > 1 ? [partes[0], partes.slice(1).join(" - ")] : ["", nombre];
+}
+
+$("#filtro").addEventListener("input", pintarBiblioteca);
+$("#refrescarBiblioteca").addEventListener("click", cargarBiblioteca);
+document.querySelectorAll("[data-filtro]").forEach((b) => b.addEventListener("click", () => {
+  filtroModo = b.dataset.filtro;
+  document.querySelectorAll("[data-filtro]").forEach((x) => x.classList.toggle("activo", x === b));
+  pintarBiblioteca();
+}));
+$("#mezclar").addEventListener("click", () => {
+  const lista = visibles();
+  if (!lista.length) return;
+  aleatorio = true;
+  $("#aleatorio").classList.add("activo");
+  reproducir(lista[Math.floor(Math.random() * lista.length)], lista);
+});
+$("#listaBiblioteca").addEventListener("click", (e) => {
+  const guardarBtn = e.target.closest("[data-guardar]");
+  const quitarBtn = e.target.closest("[data-quitar]");
+  const fila = e.target.closest("[data-cancion]");
+  if (guardarBtn) return guardarSinInternet(canciones.find((c) => c.id === guardarBtn.dataset.guardar));
+  if (quitarBtn) return quitarSinInternet(canciones.find((c) => c.id === quitarBtn.dataset.quitar));
+  if (!fila) return;
+  const cancion = canciones.find((c) => c.id === fila.dataset.cancion);
+  if (actual?.id === cancion.id) return alternar();
+  reproducir(cancion, visibles());
+});
+
+/* ---------- Reproductor ---------- */
+const audio = $("#audio");
+let actual = null, cola = [], aleatorio = false, repetir = false, urlActual = null, urlPortada = null;
+
+async function caratula(blob) {
+  try {
+    const cabecera = new Uint8Array(await blob.slice(0, 10).arrayBuffer());
+    if (cabecera[0] !== 0x49 || cabecera[1] !== 0x44 || cabecera[2] !== 0x33) return null;
+    const version = cabecera[3];
+    const sincro = (b, i) => (b[i] & 0x7f) << 21 | (b[i + 1] & 0x7f) << 14 | (b[i + 2] & 0x7f) << 7 | (b[i + 3] & 0x7f);
+    const datos = new Uint8Array(await blob.slice(10, 10 + sincro(cabecera, 6)).arrayBuffer());
+    let i = cabecera[5] & 0x40 ? (version === 4 ? sincro(datos, 0) : 4 + (datos[0] << 24 | datos[1] << 16 | datos[2] << 8 | datos[3])) : 0;
+    while (i + 10 < datos.length) {
+      const id = String.fromCharCode(datos[i], datos[i + 1], datos[i + 2], datos[i + 3]);
+      if (!/^[A-Z0-9]{4}$/.test(id)) break;
+      const largo = version === 4 ? sincro(datos, i + 4) : (datos[i + 4] << 24 | datos[i + 5] << 16 | datos[i + 6] << 8 | datos[i + 7]);
+      if (id === "APIC") {
+        const marco = datos.subarray(i + 10, i + 10 + largo);
+        const codificacion = marco[0];
+        let j = 1, tipo = "";
+        while (j < marco.length && marco[j] !== 0) tipo += String.fromCharCode(marco[j++]);
+        j += 2;
+        if (codificacion === 1 || codificacion === 2) { while (j + 1 < marco.length && (marco[j] || marco[j + 1])) j += 2; j += 2; }
+        else { while (j < marco.length && marco[j] !== 0) j++; j++; }
+        return URL.createObjectURL(new Blob([marco.subarray(j)], { type: tipo.includes("/") ? tipo : "image/jpeg" }));
+      }
+      i += 10 + largo;
+    }
+  } catch {}
+  return null;
+}
+
+function ponerPortada(url) {
+  document.querySelectorAll("#mini .portada, #grande .portada").forEach((e) => {
+    e.style.backgroundImage = url ? `url("${url}")` : "";
+    e.classList.toggle("con-imagen", Boolean(url));
+  });
+}
+
+async function reproducir(cancion, lista) {
+  if (!cancion) return;
+  cola = lista && lista.length ? lista : [cancion];
+  actual = cancion;
+  const [artista, titulo] = separar(cancion.nombre);
+  document.querySelectorAll("#mini .nombre, #grande .nombre").forEach((e) => { e.textContent = titulo; });
+  document.querySelectorAll("#mini .artista, #grande .artista").forEach((e) => { e.textContent = artista || "Cargando…"; });
+  $("#mini").classList.add("visible");
+  document.body.classList.add("sonando");
+  ponerPortada(null);
+  actualizarBotonGuardarGrande();
+  pintarBiblioteca();
+
+  let blob = await blobGuardado(cancion.id);
+  if (!blob) {
+    try {
+      blob = await bajarArchivo(cancion.id, (avance) => {
+        document.querySelectorAll("#mini .artista, #grande .artista").forEach((e) => { e.textContent = `Cargando ${Math.round(avance * 100)}%`; });
+      });
+    } catch (error) {
+      aviso(manejarError(error));
+      document.querySelectorAll("#mini .artista, #grande .artista").forEach((e) => { e.textContent = "No se pudo cargar"; });
+      return;
+    }
+  }
+  if (actual !== cancion) return;
+  document.querySelectorAll("#mini .artista, #grande .artista").forEach((e) => { e.textContent = artista; });
+  if (urlActual) URL.revokeObjectURL(urlActual);
+  if (urlPortada) URL.revokeObjectURL(urlPortada);
+  urlActual = URL.createObjectURL(blob);
+  urlPortada = await caratula(blob);
+  ponerPortada(urlPortada);
+  audio.src = urlActual;
+  audio.play().catch(() => {});
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: titulo, artist: artista || "Música",
+      artwork: urlPortada ? [{ src: urlPortada, sizes: "512x512", type: "image/jpeg" }] : [{ src: "icono-512.png", sizes: "512x512", type: "image/png" }],
+    });
+  }
+}
+
+function alternar() {
+  if (!actual) return;
+  if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+}
+
+function mover(paso) {
+  if (!cola.length) return;
+  let indice = cola.findIndex((c) => c.id === actual?.id);
+  if (paso < 0 && audio.currentTime > 3) { audio.currentTime = 0; return; }
+  if (aleatorio && paso > 0) indice = Math.floor(Math.random() * cola.length);
+  else indice = (indice + paso + cola.length) % cola.length;
+  reproducir(cola[indice], cola);
+}
+
+function pintarControles() {
+  const icono = audio.paused ? ICONOS.play : ICONOS.pausa;
+  $("#miniPlay").innerHTML = icono;
+  $("#grandePlay").innerHTML = icono;
+  const fila = actual && document.querySelector(`[data-cancion="${CSS.escape(actual.id)}"] .cuadro`);
+  if (fila) fila.innerHTML = audio.paused ? ICONOS.nota : ICONOS.pausa;
+}
+
+function actualizarBotonGuardarGrande() {
+  const boton = $("#guardarGrande");
+  const guardada = actual && sinInternet.has(actual.id);
+  boton.innerHTML = guardada ? ICONOS.listo : ICONOS.guardar;
+  boton.style.color = guardada ? "var(--exito)" : "";
+}
+
+audio.addEventListener("play", pintarControles);
+audio.addEventListener("pause", pintarControles);
+audio.addEventListener("ended", () => { if (repetir) { audio.currentTime = 0; audio.play(); } else mover(1); });
+audio.addEventListener("timeupdate", () => {
+  const avance = audio.duration ? audio.currentTime / audio.duration : 0;
+  $("#mini .linea i").style.width = `${avance * 100}%`;
+  if (!arrastrando) {
+    $("#progreso").value = Math.round(avance * 1000);
+    $("#progreso").style.setProperty("--avance", `${avance * 100}%`);
+  }
+  $("#actual").textContent = tiempo(audio.currentTime);
+  $("#total").textContent = tiempo(audio.duration);
+});
+
+let arrastrando = false;
+$("#progreso").addEventListener("input", () => {
+  arrastrando = true;
+  $("#progreso").style.setProperty("--avance", `${$("#progreso").value / 10}%`);
+  $("#actual").textContent = tiempo(($("#progreso").value / 1000) * (audio.duration || 0));
+});
+$("#progreso").addEventListener("change", () => {
+  if (audio.duration) audio.currentTime = ($("#progreso").value / 1000) * audio.duration;
+  arrastrando = false;
+});
+
+$("#miniPlay").addEventListener("click", (e) => { e.stopPropagation(); alternar(); });
+$("#miniSiguiente").addEventListener("click", (e) => { e.stopPropagation(); mover(1); });
+$("#mini").addEventListener("click", () => { $("#grande").classList.add("visible"); $("#grande").setAttribute("aria-hidden", "false"); });
+$("#cerrarGrande").addEventListener("click", () => { $("#grande").classList.remove("visible"); $("#grande").setAttribute("aria-hidden", "true"); });
+$("#grandePlay").addEventListener("click", alternar);
+$("#siguiente").addEventListener("click", () => mover(1));
+$("#anterior").addEventListener("click", () => mover(-1));
+$("#aleatorio").addEventListener("click", () => { aleatorio = !aleatorio; $("#aleatorio").classList.toggle("activo", aleatorio); aviso(aleatorio ? "Aleatorio activado" : "Aleatorio apagado", 1400); });
+$("#repetir").addEventListener("click", () => { repetir = !repetir; $("#repetir").classList.toggle("activo", repetir); aviso(repetir ? "Repetir esta canción" : "Repetir apagado", 1400); });
+$("#guardarGrande").addEventListener("click", () => {
+  if (!actual) return;
+  if (sinInternet.has(actual.id)) quitarSinInternet(actual); else { guardarSinInternet(actual); aviso("Guardando para oír sin internet…"); }
+});
+if ("mediaSession" in navigator) {
+  navigator.mediaSession.setActionHandler("play", alternar);
+  navigator.mediaSession.setActionHandler("pause", alternar);
+  navigator.mediaSession.setActionHandler("nexttrack", () => mover(1));
+  navigator.mediaSession.setActionHandler("previoustrack", () => mover(-1));
+  try { navigator.mediaSession.setActionHandler("seekto", (d) => { audio.currentTime = d.seekTime; }); } catch {}
+}
+pintarControles();
+
+/* ---------- Buscar y pedir ---------- */
+let resultados = [];
+const duracionISO = (t) => {
+  const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(t || "");
+  if (!m) return "";
+  const s = (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+  return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : tiempo(s);
+};
+const vistas = (n) => {
+  n = Number(n || 0);
+  if (!n) return "";
+  if (n >= 1e9) return `${(n / 1e9).toFixed(1).replace(".", ",")} mil M vistas`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1).replace(".", ",")} M vistas`;
+  if (n >= 1e3) return `${Math.round(n / 1e3)} mil vistas`;
+  return `${n} vistas`;
+};
+
+function yaLaTengo(titulo) {
+  const buscado = normalizar(titulo);
+  if (buscado.length < 4) return false;
+  return canciones.some((c) => { const n = normalizar(c.nombre); return n && (n.includes(buscado) || buscado.includes(n)); });
+}
+
+async function buscarEnYoutube(texto) {
+  const r = await json(`${YOUTUBE}/search?` + new URLSearchParams({ part: "snippet", type: "video", maxResults: 12, q: texto }));
+  const ids = (r.items || []).map((x) => x.id?.videoId).filter(Boolean);
+  const detalles = ids.length ? await json(`${YOUTUBE}/videos?` + new URLSearchParams({ part: "contentDetails,statistics", id: ids.join(",") })) : { items: [] };
+  const porId = Object.fromEntries((detalles.items || []).map((d) => [d.id, d]));
+  return (r.items || []).filter((x) => x.id?.videoId && x.snippet?.liveBroadcastContent !== "live").map((x) => ({
+    id: x.id.videoId,
+    titulo: decodificar(x.snippet.title),
+    canal: decodificar(x.snippet.channelTitle || ""),
+    miniatura: x.snippet.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${x.id.videoId}/mqdefault.jpg`,
+    duracion: duracionISO(porId[x.id.videoId]?.contentDetails?.duration),
+    vistas: vistas(porId[x.id.videoId]?.statistics?.viewCount),
+  }));
+}
+
+function mensajeYoutube(error) {
+  if (error.razon === "quotaExceeded") return "Se acabaron las búsquedas de hoy (Google da unas 100 diarias). Igual puedes pedirla por nombre.";
+  if (["accessNotConfigured", "SERVICE_DISABLED"].includes(error.razon) || /has not been used|is disabled/i.test(error.message)) return "Falta activar YouTube Data API v3 en tu proyecto de Google Cloud. Mientras tanto puedes pedirla por nombre.";
+  if (["insufficientPermissions", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"].includes(error.razon) || error.estado === 403) return "Falta el permiso de YouTube. Sal y vuelve a entrar aceptando todos los permisos.";
+  return manejarError(error);
+}
+
+async function buscar(texto) {
+  $("#carga").classList.add("activa");
+  $("#infoBusqueda").textContent = `Buscando “${texto}”…`;
+  const inicio = performance.now();
+  try {
+    resultados = await buscarEnYoutube(texto);
+    $("#infoBusqueda").textContent = resultados.length ? `${resultados.length} resultados · ${((performance.now() - inicio) / 1000).toFixed(1).replace(".", ",")} s` : "";
+    pintarResultados(texto);
+  } catch (error) {
+    resultados = [];
+    $("#infoBusqueda").textContent = "";
+    $("#resultados").innerHTML = vacio("alerta", "No se pudo buscar", esc(mensajeYoutube(error)),
+      `<button class="boton" id="pedirPorNombre">Pedir “${esc(texto)}”</button>`);
+    $("#pedirPorNombre").addEventListener("click", () => pedir({ texto }, texto));
+  } finally {
+    $("#carga").classList.remove("activa");
+  }
+}
+
+function pintarResultados(texto) {
+  if (!resultados.length) {
+    $("#resultados").innerHTML = vacio("buscar", "Sin resultados", "Prueba con otras palabras.",
+      `<button class="boton" id="pedirPorNombre">Pedir “${esc(texto)}” igual</button>`);
+    $("#pedirPorNombre").addEventListener("click", () => pedir({ texto }, texto));
+    return;
+  }
+  const pedidosIds = new Set(pedidos.map((p) => p.datos.id).filter(Boolean));
+  $("#resultados").innerHTML = resultados.map((r, i) => `
+    <div class="tarjeta">
+      <img class="mini" src="${esc(r.miniatura)}" loading="lazy" alt="">
+      <div class="info">
+        <div class="titulo">${esc(r.titulo)}</div>
+        <div class="meta">${esc([r.canal, r.duracion, r.vistas].filter(Boolean).join(" · "))}</div>
+        ${yaLaTengo(r.titulo) ? '<span class="insignia">✓ Parece que ya la tienes</span>' : ""}
+      </div>
+      <div class="acciones">${pedidosIds.has(r.id)
+        ? `<button class="btn ok" aria-label="Pedida">${ICONOS.reloj}</button>`
+        : `<button class="btn" data-pedir="${i}" aria-label="Pedir">${ICONOS.guardar}</button>`}</div>
+    </div>`).join("");
+}
+
+$("#resultados").addEventListener("click", (e) => {
+  const boton = e.target.closest("[data-pedir]");
+  if (!boton) return;
+  const r = resultados[boton.dataset.pedir];
+  boton.outerHTML = `<button class="btn ok" aria-label="Pedida">${ICONOS.reloj}</button>`;
+  pedir({ url: `https://www.youtube.com/watch?v=${r.id}`, titulo: r.titulo, miniatura: r.miniatura, id: r.id }, r.titulo);
+});
+
+const entrada = $("#q");
+entrada.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  const texto = entrada.value.trim();
+  if (!texto) return;
+  entrada.blur();
+  if (esLink(texto)) {
+    pedir({ texto }, texto);
+    entrada.value = "";
+  } else {
+    buscar(texto);
+  }
+});
+
+async function pedir(datos, nombre) {
+  try {
+    const carpeta = await buscarCarpeta(CONFIG.carpeta, null, true);
+    const carpetaPedidos = await buscarCarpeta("_pedidos", carpeta, true);
+    const limite = "limite" + Date.now();
+    const meta = { name: `pedido-${Date.now()}.json`, parents: [carpetaPedidos], mimeType: "application/json" };
+    const contenido = { ...datos, estado: "pendiente", creado: new Date().toISOString() };
+    const cuerpo = `--${limite}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${limite}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(contenido)}\r\n--${limite}--`;
+    await google(`${SUBIDA}/files?uploadType=multipart&fields=id`, {
+      method: "POST", headers: { "Content-Type": `multipart/related; boundary=${limite}` }, body: cuerpo,
+    });
+    aviso(`Pedida: ${nombre.length > 40 ? nombre.slice(0, 38) + "…" : nombre}. Se baja cuando prendas el PC`, 3500);
+    cargarPedidos();
+  } catch (error) {
+    aviso(manejarError(error));
+  }
+}
+
+/* ---------- Pedidos ---------- */
+let pedidos = [];
+
+async function cargarPedidos() {
+  const boton = $("#refrescarPedidos");
+  boton.classList.add("girando");
+  try {
+    const carpeta = await buscarCarpeta(CONFIG.carpeta, null, false);
+    const carpetaPedidos = carpeta && await buscarCarpeta("_pedidos", carpeta, false);
+    if (!carpetaPedidos) { pedidos = []; pintarPedidos(); return; }
+    const r = await json(`${DRIVE}/files?` + new URLSearchParams({
+      q: `'${carpetaPedidos}' in parents and trashed=false and name contains 'pedido-'`,
+      fields: "files(id,name,createdTime)", orderBy: "createdTime desc", pageSize: 100,
+    }));
+    pedidos = await Promise.all((r.files || []).map(async (f) => {
+      let datos = {};
+      try { datos = await json(`${DRIVE}/files/${f.id}?alt=media`); } catch {}
+      return { id: f.id, datos };
+    }));
+    pintarPedidos();
+  } catch (error) {
+    if (seccion === "pedidos") aviso(manejarError(error));
+  } finally {
+    boton.classList.remove("girando");
+  }
+}
+
+function pintarPedidos() {
+  const pendientes = pedidos.filter((p) => p.datos.estado !== "error").length;
+  const contador = $("#contadorPedidos");
+  contador.textContent = pendientes;
+  contador.classList.toggle("visible", pendientes > 0);
+  if (!pedidos.length) {
+    $("#listaPedidos").innerHTML = vacio("pedidos", "No hay pedidos", "Cuando pidas canciones desde Buscar, aquí ves si ya se bajaron.");
+    return;
+  }
+  $("#listaPedidos").innerHTML = pedidos.map((p) => {
+    const d = p.datos;
+    const nombre = d.titulo || d.texto || d.url || "Canción";
+    const estados = {
+      pendiente: ["Esperando al PC", ""],
+      descargando: ["Bajando en el PC…", "ok"],
+      error: [d.error || "No se pudo bajar", "mal"],
+    };
+    const [texto, clase] = estados[d.estado] || estados.pendiente;
+    const portada = d.miniatura ? `<img class="mini" src="${esc(d.miniatura)}" alt="">` : `<div class="cuadro">${ICONOS.nota}</div>`;
+    return `
+      <div class="tarjeta">
+        ${portada}
+        <div class="info">
+          <div class="titulo">${esc(nombre)}</div>
+          <div class="meta ${clase}">${esc(texto)}</div>
+          ${d.estado === "descargando" ? `<div class="barra"><i style="width:${Math.round((d.progreso || 0.1) * 100)}%"></i></div>` : ""}
+        </div>
+        <div class="acciones"><button class="btn sec" data-borrar="${esc(p.id)}" aria-label="Quitar">${ICONOS.cerrar}</button></div>
+      </div>`;
+  }).join("");
+}
+
+$("#listaPedidos").addEventListener("click", async (e) => {
+  const boton = e.target.closest("[data-borrar]");
+  if (!boton) return;
+  try {
+    await google(`${DRIVE}/files/${boton.dataset.borrar}`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }),
+    });
+    pedidos = pedidos.filter((p) => p.id !== boton.dataset.borrar);
+    pintarPedidos();
+  } catch (error) {
+    aviso(manejarError(error));
+  }
+});
+$("#refrescarPedidos").addEventListener("click", cargarPedidos);
+
+/* ---------- Navegación e inicio ---------- */
+let seccion = "biblioteca";
+function ir(nombre) {
+  seccion = nombre;
+  document.querySelectorAll(".seccion").forEach((s) => s.classList.toggle("activa", s.id === nombre));
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("activo", b.dataset.seccion === nombre));
+  window.scrollTo(0, 0);
+  if (nombre === "pedidos") cargarPedidos();
+  if (nombre === "buscar" && !resultados.length) setTimeout(() => entrada.focus(), 150);
+}
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => ir(b.dataset.seccion)));
+
+setInterval(() => {
+  if (!document.hidden && sesion() && (seccion === "pedidos" || pedidos.some((p) => p.datos.estado !== "error"))) cargarPedidos();
+}, 20000);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !sesion()) return;
+  cargarBiblioteca();
+  cargarPedidos();
+});
+window.addEventListener("online", () => { pintarBiblioteca(); if (sesion()) cargarBiblioteca(); });
+window.addEventListener("offline", pintarBiblioteca);
+
+function iniciar() {
+  recibirRespuestaGoogle();
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  $("#botonEntrar").addEventListener("click", entrar);
+
+  const conSesion = Boolean(sesion());
+  const conCanciones = canciones.length > 0 && sinInternet.size > 0;
+  if (!conSesion && !conCanciones) {
+    $("#entrar").classList.remove("oculto");
+    if (leer("ya_entro", false)) $("#notaEntrar").textContent = "Tu sesión se venció. Entra otra vez para seguir.";
+    return;
+  }
+  $("#app").classList.remove("oculto");
+  pintarBiblioteca();
+  if (conSesion) {
+    cargarBiblioteca();
+    cargarPedidos();
+  } else {
+    mostrarBandaSesion();
+  }
+}
+iniciar();
+</script>
+</body>
+</html>
