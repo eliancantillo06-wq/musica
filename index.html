@@ -151,6 +151,30 @@ nav button.activo { color: var(--acento2); }
 #grande .controles .play { width: 74px; height: 74px; border-radius: 37px; background: #fff; color: #12141c; }
 #grande .controles .play svg { width: 32px; height: 32px; }
 
+#hoja { position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.55); display: none; align-items: flex-end; }
+#hoja.visible { display: flex; animation: aparecer .2s ease; }
+.hoja-cuerpo { width: 100%; max-height: 88vh; overflow-y: auto; background: #141822; border-radius: 26px 26px 0 0; padding: 10px 20px calc(var(--abajo) + 24px); border-top: 1px solid var(--borde); }
+.agarre { width: 40px; height: 5px; border-radius: 3px; background: var(--borde); margin: 0 auto 16px; }
+.hoja-cuerpo h2 { font-size: 22px; letter-spacing: -.3px; }
+.hoja-cuerpo .sub { margin-bottom: 14px; }
+.segmento { display: flex; padding: 4px; gap: 4px; border-radius: 14px; background: var(--fondo); border: 1px solid var(--borde); }
+.segmento button { flex: 1; padding: 10px 6px; border-radius: 10px; font-size: 14px; font-weight: 650; color: var(--texto2); }
+.segmento button.activo { background: var(--acento); color: #fff; }
+.paso { display: flex; gap: 14px; margin-top: 18px; }
+.paso .numero { width: 28px; height: 28px; flex: none; border-radius: 14px; background: var(--suave); color: var(--acento2); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.paso h4 { font-size: 15px; margin-bottom: 3px; }
+.paso p { font-size: 13.5px; color: var(--texto2); line-height: 1.45; }
+.paso code { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; background: var(--fondo); padding: 1px 5px; border-radius: 5px; color: var(--acento2); }
+.botones { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.boton-chico { padding: 9px 14px; border-radius: 13px; background: var(--hover); color: var(--texto); font-size: 13.5px; font-weight: 650; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.boton-chico.primario { background: var(--acento); color: #fff; }
+.interruptor { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--tarjeta); font-size: 14px; }
+.interruptor input { width: 46px; height: 28px; appearance: none; -webkit-appearance: none; border-radius: 14px; background: var(--borde); position: relative; flex: none; transition: background .2s; }
+.interruptor input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.interruptor input:checked { background: var(--acento); }
+.interruptor input:checked::after { transform: translateX(18px); }
+.cerrar-hoja { width: 100%; margin-top: 22px; padding: 14px; border-radius: 16px; background: var(--hover); font-weight: 650; }
+
 .aviso { position: fixed; left: 50%; bottom: calc(80px + var(--abajo)); z-index: 40; max-width: 88vw; width: max-content; padding: 12px 16px; border-radius: 15px; background: #1d2333; border: 1px solid var(--borde); color: var(--texto); font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.45); opacity: 0; transform: translate(-50%, 16px); transition: opacity .22s, transform .22s; pointer-events: none; }
 body.sonando .aviso { bottom: calc(150px + var(--abajo)); }
 .aviso.visible { opacity: 1; transform: translate(-50%, 0); }
@@ -195,13 +219,16 @@ body.sonando .aviso { bottom: calc(150px + var(--abajo)); }
 
   <section id="buscar" class="seccion">
     <header>
-      <h1>Buscar</h1>
+      <div class="fila-titulo">
+        <h1>Buscar</h1>
+        <button class="icono-btn" id="abrirAjustes" aria-label="Cómo bajar" data-icono="ajustes"></button>
+      </div>
       <label class="campo">
         <span data-icono="buscar"></span>
         <input id="q" type="search" placeholder="Canción, artista o link" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       </label>
       <div class="carga" id="carga"></div>
-      <div class="sub" id="infoBusqueda">Escribe y toca Buscar. Lo que pidas se baja cuando prendas el PC.</div>
+      <div class="sub" id="infoBusqueda"></div>
     </header>
     <div class="lista" id="resultados"></div>
   </section>
@@ -251,6 +278,55 @@ body.sonando .aviso { bottom: calc(150px + var(--abajo)); }
   </nav>
 </div>
 
+<div id="hoja" aria-hidden="true">
+  <div class="hoja-cuerpo">
+    <div class="agarre"></div>
+    <h2>Cómo bajar canciones</h2>
+    <div class="sub">Elige quién descarga lo que buscas.</div>
+    <div class="segmento">
+      <button data-modo="iphone">En este iPhone</button>
+      <button data-modo="pc">En el PC</button>
+    </div>
+
+    <div id="pasosIphone">
+      <div class="paso"><div class="numero">1</div><div>
+        <h4>Instala a-Shell</h4>
+        <p>Es gratis. Es la app que descarga la música dentro de tu iPhone.</p>
+        <div class="botones"><a class="boton-chico" href="https://apps.apple.com/app/id1473805438">Abrir App Store</a></div>
+      </div></div>
+      <div class="paso"><div class="numero">2</div><div>
+        <h4>Prepárala (una sola vez)</h4>
+        <p>Copia el comando, abre a-Shell, mantén presionado para pegar y presiona Enter. Tarda como un minuto.</p>
+        <div class="botones">
+          <button class="boton-chico primario" id="copiarInstalacion">Copiar comando</button>
+          <a class="boton-chico" href="ashell://">Abrir a-Shell</a>
+        </div>
+      </div></div>
+      <div class="paso"><div class="numero">3</div><div>
+        <h4>Listo para bajar</h4>
+        <p>Al tocar <b>↓</b> en una canción, se copia la orden y se abre a-Shell: mantén presionado, pega y presiona Enter. Cuando diga “Lista”, vuelve aquí.</p>
+      </div></div>
+      <div class="paso"><div class="numero">★</div><div>
+        <h4>Opcional: un solo toque</h4>
+        <p>En la app Atajos crea uno llamado <code>Bajar Musica</code> con la acción de a-Shell <b>Execute Command</b> y este texto: <code>python3 ~/Documents/musica/bajar.py</code> seguido de la variable <b>Entrada del atajo</b>.</p>
+        <label class="interruptor"><span>Ya creé el atajo</span><input type="checkbox" id="usarAtajo"></label>
+      </div></div>
+    </div>
+
+    <div id="pasosPc">
+      <div class="paso"><div class="numero">1</div><div>
+        <h4>Pide desde aquí</h4>
+        <p>Lo que pidas queda guardado en tu Google Drive, en la pestaña Pedidos.</p>
+      </div></div>
+      <div class="paso"><div class="numero">2</div><div>
+        <h4>El PC lo baja</h4>
+        <p>Apenas abras el Descargador de Música en el PC, baja los pedidos solo y aparecen en tu biblioteca.</p>
+      </div></div>
+    </div>
+    <button class="cerrar-hoja" id="cerrarHoja">Listo</button>
+  </div>
+</div>
+
 <div class="aviso" id="aviso"></div>
 <audio id="audio" playsinline preload="auto"></audio>
 
@@ -284,6 +360,7 @@ const ICONOS = {
   anterior: relleno('<path d="M19.5 6v12c0 .7-.8 1.2-1.4.8L10 13.2V18H7.5V6H10v4.8l8.1-5.6c.6-.4 1.4.1 1.4.8z"/><rect x="4" y="6" width="2.5" height="12" rx="1"/>'),
   aleatorio: svg('<path d="M16 4h4v4M4 20 20 4M20 16v4h-4M15 15l5 5M4 4l5 5"/>'),
   repetir: svg('<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11.5V10a4 4 0 0 1 4-4h13"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 12.5V14a4 4 0 0 1-4 4h-13"/>'),
+  ajustes: svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>'),
   alerta: svg('<path d="M12 8v5M12 16.5v.5"/><path d="M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'),
 };
 document.querySelectorAll("[data-icono]").forEach((e) => { e.innerHTML = ICONOS[e.dataset.icono]; });
@@ -819,8 +896,8 @@ async function buscar(texto) {
     resultados = [];
     $("#infoBusqueda").textContent = "";
     $("#resultados").innerHTML = vacio("alerta", "No se pudo buscar", esc(mensajeYoutube(error)),
-      `<button class="boton" id="pedirPorNombre">Pedir “${esc(texto)}”</button>`);
-    $("#pedirPorNombre").addEventListener("click", () => pedir({ texto }, texto));
+      `<button class="boton" id="pedirPorNombre">Bajar “${esc(texto)}”</button>`);
+    $("#pedirPorNombre").addEventListener("click", () => modo() === "iphone" ? bajarEnIphone(texto, texto) : pedir({ texto }, texto));
   } finally {
     $("#carga").classList.remove("activa");
   }
@@ -829,8 +906,8 @@ async function buscar(texto) {
 function pintarResultados(texto) {
   if (!resultados.length) {
     $("#resultados").innerHTML = vacio("buscar", "Sin resultados", "Prueba con otras palabras.",
-      `<button class="boton" id="pedirPorNombre">Pedir “${esc(texto)}” igual</button>`);
-    $("#pedirPorNombre").addEventListener("click", () => pedir({ texto }, texto));
+      `<button class="boton" id="pedirPorNombre">Bajar “${esc(texto)}” igual</button>`);
+    $("#pedirPorNombre").addEventListener("click", () => modo() === "iphone" ? bajarEnIphone(texto, texto) : pedir({ texto }, texto));
     return;
   }
   const pedidosIds = new Set(pedidos.map((p) => p.datos.id).filter(Boolean));
@@ -852,8 +929,97 @@ $("#resultados").addEventListener("click", (e) => {
   const boton = e.target.closest("[data-pedir]");
   if (!boton) return;
   const r = resultados[boton.dataset.pedir];
+  const datos = { url: `https://www.youtube.com/watch?v=${r.id}`, titulo: r.titulo, miniatura: r.miniatura, id: r.id };
+  if (modo() === "iphone") {
+    bajarEnIphone(datos.url, r.titulo);
+    return;
+  }
   boton.outerHTML = `<button class="btn ok" aria-label="Pedida">${ICONOS.reloj}</button>`;
-  pedir({ url: `https://www.youtube.com/watch?v=${r.id}`, titulo: r.titulo, miniatura: r.miniatura, id: r.id }, r.titulo);
+  pedir(datos, r.titulo);
+});
+
+/* ---------- Bajar en el iPhone con a-Shell ---------- */
+const COMANDO = "python3 ~/Documents/musica/bajar.py";
+const modo = () => leer("modo", "iphone");
+const carpetaGuardada = () => leer(`carpeta:root:${CONFIG.carpeta}`, null);
+const base64url = (texto) => btoa(unescape(encodeURIComponent(texto))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+async function copiar(texto) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = texto;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, texto.length);
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  }
+}
+
+async function bajarEnIphone(enlace, nombre) {
+  const s = sesion();
+  if (!s || s.expira < Date.now() + 10 * 60000) {
+    aviso("Tu sesión de Google está por vencer. Entra otra vez y vuelve a tocar ↓", 4000);
+    setTimeout(entrar, 1500);
+    return;
+  }
+  const carpeta = carpetaGuardada();
+  if (!carpeta) {
+    aviso("Preparando tu carpeta de Drive… toca ↓ otra vez en un segundo");
+    buscarCarpeta(CONFIG.carpeta, null, true).catch((error) => aviso(manejarError(error)));
+    return;
+  }
+  const carga = base64url(JSON.stringify({ u: enlace, t: s.token, c: carpeta, n: nombre }));
+  if (leer("usar_atajo", false)) {
+    location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(CONFIG.atajo || "Bajar Musica")}&input=text&text=${encodeURIComponent(carga)}`;
+    return;
+  }
+  if (await copiar(`${COMANDO} ${carga}`)) {
+    aviso("Orden copiada. En a-Shell mantén presionado, pega y presiona Enter", 5000);
+    setTimeout(() => { location.href = "ashell://"; }, 900);
+  } else {
+    aviso("No se pudo copiar. Revisa los permisos del portapapeles");
+  }
+}
+
+function pintarHoja() {
+  const actual = modo();
+  document.querySelectorAll("[data-modo]").forEach((b) => b.classList.toggle("activo", b.dataset.modo === actual));
+  $("#pasosIphone").classList.toggle("oculto", actual !== "iphone");
+  $("#pasosPc").classList.toggle("oculto", actual !== "pc");
+  $("#usarAtajo").checked = leer("usar_atajo", false);
+  $("#infoBusqueda").textContent = actual === "iphone"
+    ? "Toca ↓ y la canción se baja en tu iPhone con a-Shell."
+    : "Lo que pidas se baja cuando abras el programa en el PC.";
+}
+
+function abrirHoja() {
+  pintarHoja();
+  $("#hoja").classList.add("visible");
+  $("#hoja").setAttribute("aria-hidden", "false");
+}
+
+function cerrarHoja() {
+  $("#hoja").classList.remove("visible");
+  $("#hoja").setAttribute("aria-hidden", "true");
+}
+
+document.querySelectorAll("[data-modo]").forEach((b) => b.addEventListener("click", () => { guardar("modo", b.dataset.modo); pintarHoja(); }));
+$("#usarAtajo").addEventListener("change", (e) => guardar("usar_atajo", e.target.checked));
+$("#abrirAjustes").addEventListener("click", abrirHoja);
+$("#cerrarHoja").addEventListener("click", cerrarHoja);
+$("#hoja").addEventListener("click", (e) => { if (e.target.id === "hoja") cerrarHoja(); });
+$("#copiarInstalacion").addEventListener("click", async () => {
+  const script = new URL("bajar.py", location.href.split("#")[0]).href;
+  const ok = await copiar(`mkdir -p ~/Documents/musica && curl -L ${script} -o ~/Documents/musica/bajar.py && pip install -U yt-dlp`);
+  aviso(ok ? "Comando copiado. Ábrelo en a-Shell, pega y presiona Enter" : "No se pudo copiar", 4000);
 });
 
 const entrada = $("#q");
@@ -864,7 +1030,7 @@ entrada.addEventListener("keydown", (e) => {
   if (!texto) return;
   entrada.blur();
   if (esLink(texto)) {
-    pedir({ texto }, texto);
+    if (modo() === "iphone") bajarEnIphone(texto, texto); else pedir({ texto }, texto);
     entrada.value = "";
   } else {
     buscar(texto);
@@ -1000,9 +1166,11 @@ function iniciar() {
   }
   $("#app").classList.remove("oculto");
   pintarBiblioteca();
+  pintarHoja();
   if (conSesion) {
     cargarBiblioteca();
     cargarPedidos();
+    buscarCarpeta(CONFIG.carpeta, null, true).catch(() => {});
   } else {
     mostrarBandaSesion();
   }

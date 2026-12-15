@@ -1,4 +1,4 @@
-const VERSION = "app-v1";
+const VERSION = "app-v2";
 const ARCHIVOS = ["./", "./index.html", "./config.js", "./manifest.webmanifest", "./icono-180.png", "./icono-192.png", "./icono-512.png"];
 
 self.addEventListener("install", (evento) => {
